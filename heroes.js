@@ -1,31 +1,94 @@
-// The same vector puppet supplies the portraits and all gameplay poses.
+// Portraits and animated sprites share the same illustrated face and outfit.
 function hero(t,pose='card'){
- const card=pose==='card', hair=t?'#492b24':'#71452f', shine=t?'#97603c':'#a87347', outfit=t?'#f7bdb7':'#ffdcbe', trim=t?'#f4cabd':'#ffe062', skin=t?'#f5ba95':'#ffcfaa';
- const stripe='#4b293d';
- // Left and right leg angles, then arms. Positive leg angles point forward.
- const angles=({card:[-12,12,22,-105],run:[-43,43,69,-69],stride:[43,-43,-69,69],
-  rise:[-36,61,65,-118],apex:[-58,53,102,-96],fall:[-26,15,118,-116],
-  land:[-31,31,43,-43],cast:[-36,15,53,-91],recover:[-22,13,25,-52],aircast:[-39,45,75,-91]})[pose]||[-12,12,19,-19];
- const limb=(side,arm)=>{
- const angle=t&&card&&arm?-side*46:angles[(side+1)/2+(arm?2:0)];
- return arm?`<g transform="translate(${110+side*22} 145) rotate(${angle})"><path fill="${t?outfit:side<0?'#fa8db4':outfit}" d="M-10 0Q0-10 10 0L11 29H-11Z"/>${t?`<path d="M-8 7H8M-9 15H9M-9 23H9" stroke="${stripe}" stroke-width="4"/>`:''}<rect x="-12" y="${t?25:20}" width="24" height="${t?7:10}" rx="4" fill="${t?trim:'#fff1d2'}"/><path fill="${skin}" d="M-9 30H9Q16 32 12 39Q13 49 0 48Q-14 48-9 30Z"/></g>`:
- `<g transform="translate(${110+side*13} 179) rotate(${-angle}) scale(${side} 1)"><rect x="-10" y="-6" width="21" height="47" rx="9" fill="${t?'#485a7a':'#493962'}"/><path d="M-12 26H12L13 36Q27 38 24 52H-13Z" fill="${t?'#754858':'#df427a'}"/><rect x="-14" y="22" width="28" height="9" rx="4" fill="${trim}"/><path fill="#fff8df" d="M-13 47H24V53H-13Z"/><path d="M7 36h7M8 41h7" stroke="#fff8df" stroke-width="3"/></g>`};
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 250"><g stroke="#37203a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
- ${card?'<path stroke="none" fill="#fffce0" d="M22 48l5 14 12 5-12 4-5 14-4-14-13-4 13-5M194 18l4 10 10 4-10 4-4 11-4-11-10-4 10-4M181 176l5 14 13 5-13 4-5 14-5-14-13-4 13-5M35 185l3 9 9 3-9 3-3 9-3-9-9-3 9-3"/><ellipse cx="110" cy="234" rx="75" ry="8" stroke="none" fill="#602450" opacity=".23"/>':''}
- <path fill="${hair}" d="${t?'M46 69C44 1 159-17 176 50Q182 70 179 98C175 127 200 142 184 169Q178 182 187 189Q162 200 151 184Q137 202 118 188L76 188Q53 204 37 184Q49 181 41 163C24 131 45 131 43 102Z':'M57 54Q40 76 42 110Q45 141 24 143Q28 159 56 160Q40 171 33 168Q55 197 94 163L148 160Q181 176 190 139Q172 144 176 108L167 57Z'}"/>
- <path fill="none" stroke="${shine}" stroke-width="${t?4:6}" d="${t?'M52 93C61 127 25 139 57 173M169 93C163 125 198 139 173 167':'M51 83Q60 128 41 139'}"/>
- ${limb(-1,false)+limb(1,false)+(t?'':limb(-1,true)+limb(1,true))}
- <path fill="${outfit}" d="M90 131H133Q135 160 146 182Q113 194 74 182Q87 153 90 131Z"/>
- ${t?`<path fill="none" stroke="#dd958f" stroke-width="2" d="M97 146L92 179M104 146L102 181M112 146V182M120 146L122 181M127 146L132 179"/><path d="M91 130Q110 157 133 130" fill="${skin}" stroke="#854254" stroke-width="3"/><path d="M83 176Q110 185 139 176" fill="none" stroke="#bd7278" stroke-width="2"/>`:`<path fill="#fa8db4" stroke="none" d="M90 140Q105 156 99 164T108 184L77 181Z"/><path fill="#fffdf5" d="M82 126L111 164 141 126Z"/><path d="M111 165V185M81 135L111 165 142 135" stroke="#a36561" stroke-width="2" fill="none"/><rect x="108" y="162" width="6" height="9" fill="white" stroke-width="2"/>`}
- ${t?'':`<path d="M93 130Q67 104 69 137L105 157Z M130 130Q155 104 153 137L117 157Z" fill="#ffdfc5" stroke-width="3"/>`}
- <g transform="rotate(${card?(t?-4:-2):pose==='rise'?-7:pose==='fall'?8:2} 110 85)">
- <path fill="${hair}" d="M49 94C31 33 72 8 103 13Q144 1 169 44Q183 64 169 108Z"/>
- <path fill="${skin}" d="M57 82C33 70 41 111 64 107Q81 132 113 136Q145 134 164 106C187 108 187 71 166 81L150 31 77 31Z"/>
- <path fill="${hair}" d="${t?'M55 97C34 44 61 10 109 9Q177 6 175 76L166 96 157 55Q150 61 143 60L139 52 140 61 125 62 120 51 121 62 101 62 98 54 97 62 82 62 82 53 79 61Q72 62 65 58Z':'M56 96Q31 54 68 29C74 5 145-2 154 30Q188 40 166 92L154 51Q134 28 90 35Q63 43 56 96Z'}"/>
- <path d="${t?'M67 42L71 36M79 39L83 31M92 36L95 27M106 34V27M119 34L117 26M132 35L129 28M145 39L141 32M155 42L152 38':'M57 57Q59 45 68 41M79 28Q93 12 128 16M153 35Q169 43 166 53'}" stroke="${shine}" stroke-width="${t?4:7}" fill="none"/>
- ${t?`${[0,1].map(side=>`<g transform="${side?'translate(222 0) scale(-1 1)':''}"><path fill="${hair}" d="M61 49Q66 65 62 85C57 115 83 119 78 145C74 161 97 169 80 192Q81 181 68 175C44 161 68 151 51 129Q34 102 49 71"/><path d="M53 71C45 117 74 119 67 144S81 164 80 178" fill="none" stroke="${shine}" stroke-width="4"/><path d="M59 128Q70 137 63 152M71 160Q80 171 78 175" stroke="#c58b54" stroke-width="2" fill="none"/></g>`).join('')} `:`<path stroke="${hair}" stroke-width="3" d="M71 29Q83 40 116 31T154 34M83 31Q79 43 70 48M127 31Q144 51 149 42M56 98Q35 143 66 151M169 93Q176 111 156 120T150 134" fill="none"/>`}
- ${[86,139].map((x,i)=>`<g transform="translate(${x} 85) scale(${i?1:-1} 1)"><ellipse cx="7" cy="14" rx="13" ry="6" fill="#ff9987" stroke="none"/><path fill="none" stroke="${hair}" d="M-10-17Q0-23 11-17"/>
- ${t?'<path fill="white" d="M-12 3Q-4-12 13-4L16-6 13 1Q0 9-12 3Z" stroke-width="2.5"/><ellipse rx="7" ry="6" fill="#683c2b" stroke-width="1.7"/><circle r="4" fill="#2a1c24" stroke="none"/><circle r="2.5" cx="-2" cy="-2" fill="white" stroke="none"/>':`<path fill="white" d="M-12 2Q-5-14 13-4L16-6 13 1Q4 10-12 2Z" stroke-width="2.5"/><ellipse rx="7" ry="7.5" fill="#754531"/><circle r="4" stroke="none" fill="#311f2b"/><circle cx="-2" cy="-3" r="2.7" fill="white" stroke="none"/><path stroke="#bc7253" stroke-width="2.4" d="M-10 13h.1M-3 16h.1M1 12h.1M6 17h.1M11 13h.1M16 16h.1"/>`}</g>`).join('')}
- <path d="M109 97q4 3 7 0" fill="none" stroke="#df845f" stroke-width="2.6"/>
- <g transform="translate(113 108) scale(${t?'1.32 1.13':'1.08 .78'})"><path fill="#9c3253" d="M-18-3Q0 1 18-3Q10 14 0 14Q-10 14-18-3Z" stroke-width="2.4"/><path d="M-15-1Q0 2 15-1Q11 6 0 6Q-11 6-15-1" fill="#fffbea" stroke="none"/><path d="M0 6V${t?4:1}M-7 5V3M7 5V3" stroke="#a66759" stroke-width="1.3"/><path d="M-7 10Q0 6 7 10Q0 14-7 10" fill="#ff8291" stroke="none"/></g></g>${t?limb(-1,true)+limb(1,true):''}</g></svg>`;
+ const card=pose==='card',id=t?'theresa':'clara';
+ const paint=name=>`url(#${id}-${name})`;
+ const gradient=(name,colors,radial=false)=>{
+  const tag=radial?'radialGradient':'linearGradient';
+  return `<${tag} id="${id}-${name}" ${radial?'cx="42%" cy="39%" r="64%"':'x2="90%" y2="35%"'}>${colors.map((color,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${color}"/>`).join('')}</${tag}>`
+ };
+ const defs=`<defs>
+ ${gradient('face',t?['#ffe2c3','#f8c298','#df936c']:['#ffe8ce','#ffceac','#e49a79'],true)}
+ ${gradient('hair',t?['#815037','#533123','#2e1a1b']:['#aa7047','#77472e','#47251f'],true)}
+ ${gradient('lock',t?['#341c1b','#814932','#42241e','#2f1e20']:['#593020','#a3673e','#72402a','#46251d'])}
+ ${gradient('fabric',t?['#bf777b','#f4bab2','#ffd2c5','#cb8283']:['#de7497','#fcabc1','#ffdfc5','#e7ad92'])}
+ ${gradient('jeans',['#25344a','#516888','#344862','#202b42'])}
+ ${gradient('shoe',t?['#65364a','#aa5d73','#703347']:['#a33755','#f0788f','#b0495b'])}
+ ${gradient('blush',['#ed7666','#ed766600'],true)}
+ </defs>`;
+ const sides=fn=>[-1,1].map(side=>`<g transform="scale(${side} 1)">${fn(side)}</g>`).join('');
+ const hair=paint('hair'),lock=paint('lock'),face=paint('face'),shirt=paint('fabric');
+ // Face coordinates are centered between the eyes, with the chin at y=25.
+ const eyes=sides(side=>`<g transform="translate(10 0) scale(1 ${t?.85:1})">
+  <path d="M-6-4Q-2-9 4-6L7-4Q2-6-2-5Z" fill="${t?'#523028':'#7a4835'}"/>
+  <path d="M-5 0Q-1-4 5-1Q1 3-5 0" fill="#fff7ed"/>
+  <ellipse cx="-.4" cy="-.5" rx="2.65" ry="2.35" fill="#49291d"/>
+  <path d="M-2 0Q-.5 2 1 0" fill="none" stroke="#ac7140" stroke-width=".65"/>
+  <circle cx="-.4" cy="-.65" r="1.55" fill="#25191b"/><circle cx="${-.4-side*.8}" cy="-1.3" r=".65" fill="white"/>
+  <path fill="#3e2420" d="M-5.5.6Q-2-4.9 5-1.7L6.5-2.2 5-.5Q-1-3.5-5.5.6"/>
+  <path d="M-4-3Q0-5 4-3M-3 2Q1 3.4 4 1.4" fill="none" stroke="#b86e52" stroke-width=".35"/>
+ </g>`);
+ const features=`${sides(()=>`<ellipse cx="20.5" cy="3.5" rx="3.9" ry="5.6" fill="#dd9072"/><path d="M21 2q4-3 1 3" fill="none" stroke="#b46550" stroke-width=".8"/>`)}
+ <path fill="${face}" d="M-21-9C-21-33 20-34 21-9L20 6Q19 14 10 20Q4 25 0 25T-10 21Q-20 14-20 6Z"/>
+ ${sides(()=>`<ellipse cx="13" cy="8" rx="8" ry="5.8" opacity=".55" fill="${paint('blush')}"/>`)}
+ ${eyes}
+ ${t?'':Array.from({length:34},(_,i)=>`<circle cx="${(i%2?1:-1)*(3+(i*3.79)%13)}" cy="${4+Math.sin(i*9.1)*1.8+(i%3)}" r="${.22+.1*(i%3)}" fill="#ad6448" opacity=".58"/>`).join('')}
+ <path d="M1 0Q1 4 3.7 6Q2 8-1 7L-3.5 6Q.7 6 1 0" fill="#d28262" opacity=".48"/>
+ <path d="M-3.4 6.3q.7-.5 1.6.1M1.8 6.4q1-.6 1.6-.1" fill="none" stroke="#a45b48" stroke-width=".65"/>
+ <ellipse cy="5.3" rx="1.5" ry=".7" fill="#ffe1be"/>
+ <g transform="translate(0 12) scale(${t?'1.06 1.08':'.94 .86'})">
+  <path fill="#cf7968" d="M-8.7-1.2C-5 .3-2.6-1.1 0-.25C2.5-1.1 5.2 .1 8.6-1.6C5.9 1.7 3.9 4.2 .1 4.3C-3.6 4.4-6.2 1.8-8.7-1.2Z"/>
+  <path fill="#853f38" d="M-8.7-1.2C-4 .8 4 .6 8.6-1.6C4.7 3.6-3.7 4.2-8.7-1.2Z"/>
+  <path fill="#fff4df" d="M-6.1-.35Q0 1 6.2-.65C4 1.9-3.2 2.3-6.1-.35Z"/>
+  <path d="M-3 2.9Q0 4 3.3 2.6" fill="none" stroke="#f09886" stroke-width=".85"/>
+ </g>`;
+ const fringe=t?`<path fill="${hair}" d="M-25 1C-28-20-18-32 0-32C20-32 28-14 24 1L20-12Q17-9 14-10L12-17 13-9 6-9 4-15 4-9-1-9-3-15-2-8-9-8-8-14-11-8-17-7-17-11-21-3Z"/>
+ ${Array.from({length:19},(_,i)=>{const x=i*2-18;return `<path d="M${x*.54} -28 Q${x} -21 ${x+.8} ${-9+Math.sin(i)}" fill="none" stroke="${i%3?'#d2965d':'#2e1919'}" stroke-width=".55" opacity=".35"/>`}).join('')}`:
+ `<path fill="${hair}" d="M-24 2Q-29-12-19-20C-15-32 14-38 19-21Q29-17 22 2L17-13Q11-23-8-21Q-20-18-21-1Z"/>
+ <path fill="${lock}" d="M-16-18C-18-30 15-37 18-22Q14-24 7-22Q-7-24-16-18"/>
+ <path d="M-15-22Q-5-32 12-27M-11-21Q-4-26 8-25M-23-7Q-23-16-17-18M18-19Q24-16 23-8" fill="none" stroke="#d9985c" stroke-width=".8" opacity=".72"/>
+ <path d="M-8-22Q-11-18-14-18M5-22Q9-17 14-18M15-20Q22-13 20 1" stroke="#78462e" stroke-width=".5" fill="none"/>`;
+ const locks=sides(side=>`<g transform="translate(0 ${side===1?1:0})">
+ <path fill="${lock}" d="${t?'M19-14Q26-9 24 13C23 27 32 31 25 46S15 60 24 71Q7 67 15 49C21 35 14 30 19 18Q22 9 19-14':'M19-13C27-5 20 11 26 19Q33 32 22 37Q18 40 22 46C9 39 28 32 21 21Q17 15 20 7Z'}"/>
+ <path d="${t?'M23 1C19 25 32 31 20 49Q13 61 19 65M20 17Q18 22 21 31':'M23-4Q20 9 25 21Q31 30 21 36'}" fill="none" stroke="#d39860" opacity=".54" stroke-width=".7"/>
+ </g>`);
+ const angle=card?(t?-5:3):pose==='rise'?-6:pose==='fall'?6:0;
+ const head=`<g transform="translate(110 42) rotate(${angle})">${features}${fringe}${locks}</g>`;
+ const back=`<path fill="${hair}" d="M86 34Q87 12 109 11Q133 10 135 38C133 61 148 76 139 94Q128 ${t?134:97} 92 96Q72 89 83 63Z"/>`;
+ // Shoulder, elbow and knee bends allow full-length limbs without changing the hitbox.
+ const poses={idle:[-5,6,9,-10],card:[-9,8,15,-18],run:[-30,31,42,-30],stride:[6,-17,-18,28],rise:[-26,58,43,-125],apex:[-43,53,92,-86],fall:[-28,18,114,-116],land:[-20,20,47,-47],cast:[-13,12,39,-46],aircast:[-23,42,76,-46],recover:[-9,9,20,-26]};
+ const angles=poses[pose]||poses.idle;
+ const legs=[-1,1].map((s,i)=>{
+  const a=angles[i],bend=pose==='stride'&&i===1?52:Math.abs(a)>25?(a>0?40:48):pose==='land'?14:0;
+  return `<g transform="translate(${110+s*11} 139) rotate(${-a})">
+   <path fill="${paint('jeans')}" d="M-12-6H12L9 43Q0 52-9 43Z"/>
+   <g transform="translate(0 41) rotate(${bend})">
+    <path d="M-9-3Q-2-7 9-3L7 40H-7Z" fill="${paint('jeans')}"/>
+    <path d="M-6 7L-5 36M-7 2L5 0" stroke="#9ca3af" stroke-width="1" opacity=".6"/>
+    <g transform="scale(${card?s:1} 1)"><path d="M-8 37H7Q11 44 19 45Q23 46 22 52H-9Z" fill="${paint('shoe')}"/>
+    <path d="M-9 50H22V54H-9ZM-7 36H7V39H-7Z" fill="#fff1dc"/><path d="M6 41l5 1M9 44l5 1" stroke="white" stroke-width="1.6"/></g>
+   </g></g>`
+ }).join('');
+ const arms=[-1,1].map((s,i)=>{
+  const a=angles[i+2],bend=pose==='run'?-52:pose==='stride'?-55:card?s*20:0;
+  const sleeve=t?shirt:s<0?'#ef91ab':'#ffd7bc';
+  return `<g transform="translate(${110+s*20} 82) rotate(${a})">
+   <path d="M-10 2Q-9-12 2-10Q11-8 10 4L9 30H-9Z" fill="${sleeve}"/>
+   <g transform="translate(0 27) rotate(${bend})">
+    <path fill="${face}" d="M-6 26L-6 35Q-5 43 2 42Q8 42 6 34Q11 39 8 32L5 26Z"/>
+    <path fill="${sleeve}" d="M-9-2L9-2Q11 12 7 28H-7Q-11 20-9-2Z"/>
+    ${t?'<path stroke="#523041" stroke-linecap="butt" stroke-width="3.6" fill="none" d="M-9-7Q0-5 9-7M-9 1Q0 3 9 1M-9 9Q0 11 9 9M-8 17Q0 19 8 17"/>':''}
+    <path d="M-7 22H8V28H-7Z" fill="${t?'#e7a9a4':'#fff0dc'}"/>
+   </g></g>`
+ });
+ const body=`<path fill="${shirt}" d="M87 73L103 67H117L133 73L132 112Q139 136 135 145Q111 151 85 145Q82 135 88 112Z"/>
+ ${t?`<g fill="none" stroke="#a4515a" opacity=".33" stroke-width=".65">${Array.from({length:11},(_,i)=>`<path d="M${90+i*4} 77q-1 40 0 65"/>`).join('')}</g>
+ <path d="M96 70Q110 94 124 70M86 140Q109 145 134 140" fill="none" stroke="#d18b89" stroke-width="2.6"/>`:
+ `<path d="M97 70L110 103 124 70Z" fill="#fff8ed"/><path d="M110 101V146M91 125L100 135M130 125L120 135" fill="none" stroke="#fff1dd" stroke-width="2"/>
+ <path d="M100 65Q74 66 86 83L110 104Q94 77 100 65M121 65Q146 65 134 83L110 104Q127 76 121 65" fill="#ffdbc1" stroke="#ca8b78" stroke-width=".8"/>
+ <rect x="108" y="102" width="4" height="7" fill="#ad8c79" rx="1"/>`}
+ <path d="M103 57V67L99 70Q110 90 121 70L117 67V57Z" fill="#d9926d"/>`;
+ // Closer framing on the cards keeps the smaller, natural features legible.
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${card?'57 4 106 120':'0 0 220 250'}">${defs}<g stroke-linejoin="round" stroke-linecap="round">
+ ${card?'':'<ellipse cx="110" cy="144" rx="23" ry="9" fill="#243048"/>'+legs}
+ ${back}${arms[1]}${pose==='stride'?body+arms[0]:arms[0]+body}${head}</g></svg>`;
 }
