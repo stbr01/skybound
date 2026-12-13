@@ -1,12 +1,20 @@
 // Platform index, patrol center, species. y is the bottom of the enemy hitbox.
-const encounters=[
+const ridgeEnemies=[
  [0,490,'slime'],[0,805,'sprout'],[1,1370,'crab'],[1,1710,'slime'],
- [2,2310,'sprout'],[3,3130,'slime'],[3,3500,'crab'],[4,4080,'crab'],
+ [2,2310,'sprout'],[3,3130,'slime'],[3,3380,'crab'],[4,4080,'crab'],
  [4,4400,'sprout'],[5,5020,'crab'],[7,680,'bee'],[8,1310,'slime'],
  [9,1620,'bee'],[11,2330,'slime'],[13,2950,'sprout'],[14,3250,'bee'],
  [16,3980,'slime'],[17,4300,'bee'],[19,5100,'sprout']
 ];
-function spawnEnemies(){
+const peakEnemies=[
+ [1,395,'slime'],[3,675,'sprout'],[5,230,'slime'],[7,475,'slime'],
+ [9,695,'crab'],[11,175,'sprout'],[13,520,'slime'],[15,955,'bee'],
+ [15,1150,'crab'],[16,1550,'sprout'],[17,2030,'slime'],[18,2540,'crab'],
+ [18,2770,'sprout'],[19,3120,'slime'],[20,3540,'crab'],[21,4000,'sprout'],
+ [21,4240,'slime'],[22,1460,'bee'],[23,1960,'bee'],[24,2660,'slime'],
+ [25,3270,'bee'],[26,4110,'bee']
+];
+function spawnEnemies(encounters){
  return encounters.map(([i,x,kind],j)=>{
   const [a,y,w]=level[i];
   return {x,y,base:y,kind,age:j*.43,left:Math.max(a+28,x-105),right:Math.min(a+w-28,x+105),v:(j%2?1:-1)*(65+j%4*11)}
