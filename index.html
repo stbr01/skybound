@@ -11,6 +11,7 @@ html,body{height:100%;overscroll-behavior:none;-webkit-user-select:none;-webkit-
 @media(orientation:portrait){.touch #logo{width:578px}.touch .card{height:324px}.touch .name{line-height:76px;font-size:39px}.touch #start{margin-top:54px;font-size:36px}.touch .mobileHint{font-size:24px}.touch .ribbon{margin-bottom:50px}.touch nav{top:10px}}
 @media(max-height:500px){.touch #menu{margin-top:0}.touch #panel{padding:16px}.touch #panel p{margin:3px 0 12px}.touch #panel h1{font-size:35px}.touch #actions{gap:10px}.touch #actions button{padding:9px 5px 13px}.touch nav button{width:38px;height:38px}}
 #bolt:disabled{opacity:.42;filter:grayscale(1);pointer-events:none}#switch{position:absolute;left:2%;border-radius:16px;background:#163453ed;color:#fff4af;padding:7px 12px;font-size:15px;box-shadow:0 2px #0e223c}#switch:active{background:#386480}.touch #switch{font-size:14px;padding:8px 12px}
+#version{position:absolute;top:12px;left:12px;background:#163453de;color:#fff9ec;padding:5px 11px;border-radius:20px;font-size:14px;letter-spacing:.5px;pointer-events:none}#menu[hidden]+#version{display:none}
 </style></head><body>
 <canvas id="scene"></canvas><button id="switch" hidden></button>
 <main id="menu">
@@ -19,6 +20,7 @@ html,body{height:100%;overscroll-behavior:none;-webkit-user-select:none;-webkit-
 <div class="ribbon">WÄHLE DEINE HELDIN</div><div id="cards"></div>
 <button class="gold" id="start"><i class="play"></i>Abenteuer starten</button><br>
 <div class="guide"><span><kbd>←</kbd><kbd>→</kbd> Laufen</span><span><kbd>↑</kbd> Springen</span><span><kbd>Strg rechts</kbd> <b class="spell"></b></span></div><div class="mobileHint">Magie ab Stufe 2</div></main>
+<small id="version">V1.10</small>
 <div id="pad" hidden><div>
 <button data-code="ArrowLeft" aria-label="Nach links"><svg viewBox="0 0 32 32"><path d="M2 16L17 2v9h13v10H17v9Z"/></svg></button>
 <button data-code="ArrowRight" aria-label="Nach rechts"><svg viewBox="0 0 32 32"><path d="M30 16L15 2v9H2v10h13v9Z"/></svg></button></div><div>

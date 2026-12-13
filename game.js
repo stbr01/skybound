@@ -26,7 +26,7 @@ $('#full').onclick=()=> (document.fullscreenElement?document.exitFullscreen():do
 $('#switch').onclick=switchAbility;
 function show(state){mode=state;keys.clear();resetTouches();syncAbility();$('#pad').hidden=state!=='play';$('#menu').hidden=state!=='menu';$('#pause').hidden=state!=='play';$('#shade').hidden=['play','menu'].includes(state);document.activeElement?.blur()}
 function start(){
- p={maxHp:4,maxMp:100,xp:0,need:80,lv:1,ranged:false,kills:0,speed:300,jump:750};
+ p={maxHp:3,maxMp:100,xp:0,need:80,lv:1,ranged:false,kills:0,speed:300,jump:750};
  enterStage(stages[0])
 }
 $('#start').onclick=start;
@@ -83,7 +83,7 @@ function update(dt){
  }
  const limit=climbing()?Math.min(810,p.floor+390):stage.top+220;
  if(p.y>limit){hurt(true);if(mode!=='play')return}
- checkFlag();advanceShots(dt);
+ checkFlag();collectItems();advanceShots(dt);
  for(const e of enemies){
  moveEnemy(e,dt);
  const hit=shots.find(f=>hits(f,e));
@@ -125,7 +125,7 @@ function hud(){
 function draw(){
  sky(cam,clock,false,stage===stages[1]?camY/(summit-590):null);
  c.save();c.translate(-cam,worldY-camY);
- scenery();
+ scenery();drawItems();
  enemies.forEach(drawEnemy);
  shots.forEach(drawShot);
  drawHero();

@@ -21,17 +21,52 @@ const peakPath=[
 const stages=[{
  name:'Wolkenbeerkamm',finish:5360,top:590,enemies:ridgeEnemies,
  platforms:[...ridgeFloor.map(a=>[...a,220]),...ridgeLedges.map(a=>[...a,58])],
+ // Each pickup is anchored to [platform index, world x].
+ mana:[[1,1790],[12,2570],[3,2950],[15,3709],[18,4710]],
+ hearts:[[8,1225],[16,4090]],
  flags:[[1100,590],[2860,590],[3950,565],[4800,590]]
 },{
  name:'Wolkenstieg',finish:4400,top:summit,enemies:peakEnemies,
+ mana:[[4,460],[8,660],[14,690],[17,2160],[20,3470]],
+ hearts:[[10,450],[24,2730]],
  platforms:[...climb,...peakPath],flags:[[90,climb[6][1]],[85,climb[12][1]],[760,summit],[2415,summit],[3880,summit]]
 }];
 const totalEnemies=stages.reduce((n,s)=>n+s.enemies.length,0);
-let stage,level,finish,checkpoint,camY,entryStats;
+let stage,level,finish,checkpoint,camY,entryStats,items;
+function collectItems(){
+ for(const item of items){
+  if(item.taken||Math.abs(p.x-item.x)>31||Math.abs(p.y-40-item.y)>54)continue;
+  const heart=item.heart;
+  if(heart?p.hp>=p.maxHp:p.mp>=p.maxMp)continue;
+  const gain=heart?1:Math.min(10,p.maxMp-p.mp);
+  if(heart)p.hp++;else p.mp+=gain;
+  item.taken=true;
+  burst(item.x,item.y,heart?'#ff6484':'#52edff',heart?'+1 Herz':`+${Math.ceil(gain)} Mana`);
+  tone(heart?620:850,.22,heart?1040:1450)
+ }
+}
+function drawItems(){
+ for(const item of items){
+  if(item.taken||item.x<cam-30||item.x>cam+W+30)continue;
+  const bob=Math.sin(clock*3+item.x);
+  at(item.x,item.y+bob*4,1,()=>{
+   dot(0,0,23+bob*2,'#fffada77');
+   if(item.heart){
+    text('♥',0,13,39,'#ff476a','center',5);dot(-7,-6,3,'#ffced1',2)
+   }else{
+    box(-7,-20,14,12,'#24365b',3);box(-5,-18,10,7,'#ffb456',2);
+    dot(0,2,16,'#24365b');dot(0,2,13,'#cfffff');dot(0,4,11,'#1089ea');
+    dot(-4,0,5,'#48dcff');dot(-6,-4,3,'white');dot(4,8,2,'#a2f6ff')
+   }
+   text('✦',17,-10,14+bob*3,'#fffbd2')
+  })
+ }
+}
 function enterStage(next){
  stage=next;level=stage.platforms;finish=stage.finish;
  Object.assign(p,{x:100,y:590,vx:0,vy:0,dir:1,hp:p.maxHp,mp:p.maxMp,immune:0,land:0,cool:0,grace:.1,buffer:0,ground:true,floor:590});
  entryStats={...p};cam=camY=checkpoint=0;shots=[];fx=[];
+ items=['mana','hearts'].flatMap(kind=>stage[kind].map(([i,x])=>({x,y:level[i][1]-39,heart:kind==='hearts',taken:false})));
  enemies=spawnEnemies(stage.enemies);
  show('play');tone(400,.25,900)
 }
