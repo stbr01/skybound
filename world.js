@@ -10,6 +10,8 @@ function resize(){
  const scale=Math.min(touch?1.6:2,devicePixelRatio)*h/H;
  canvas.width=W*scale;canvas.height=H*scale;c.setTransform(scale,0,0,scale,0,0);
  const css=document.documentElement.style;
+ const portrait=matchMedia('(orientation:portrait)').matches;
+ css.setProperty('--atlas',Math.min(w/(portrait?565:1020),h/(portrait?1020:555),1.25));
  css.setProperty('--scale',Math.min(w/(touch&&ratio<1?605:775),h/(touch?720:735)));
  css.setProperty('--panel',Math.min(w/620,h/(touch&&h<=500?420:510),1.25));
 }
@@ -37,13 +39,15 @@ function island(x,y,s){at(x,y,s,()=>{
 })}
 function bush(x,y,s){at(x,y,s,()=>{for(let i=0;i<8;i++){const a=i*18-63,b=-Math.sin(i*.45)*30;dot(a,b,25,'#197e68');dot(a-3,b-9,21,'#43ac60');dot(a-8,b-18,11,'#8bd948',6)}})}
 const palettes={
+ storm:{sky:['#09133e','#205595','#af7dd8'],grass:['#3152ba','#797bff','#afedff']},
  sunset:{sky:['#823db4','#ff829b','#ffca78'],grass:['#af4654','#f38339','#ffd649']},
  night:{sky:['#171944','#403487','#8a78d2'],grass:['#3259ac','#41b5dd','#a6fcff']},
  forest:{sky:['#17aaa7','#acf9d0','#fffca4'],grass:['#188260','#52d362','#ddfb48']},
  dawn:{sky:['#7365d7','#ffadc6','#fff89e'],grass:['#8541a5','#ea79b5','#ffe674']}
 };
 function sky(cam,time,menu,altitude=null,theme){
- const palette=palettes[theme],night=theme==='night';
+ if(cavernColors[theme])return cavernSky(cam,time,theme);
+ const palette=palettes[theme],night=theme==='night'||theme==='storm';
  const dusk=altitude!==null||!!palette&&theme!=='forest';
  const lift=altitude||0;
  box(0,0,W,H,palette?gradient(0,H*.86,...palette.sky):dusk?gradient(0,H*.86,'#6052b9','#cb91e3','#ffbc9b','#ffe096'):gradient(0,H*.8,'#33b4f4','#89e6fd','#fff5b4'));
@@ -91,6 +95,7 @@ function sky(cam,time,menu,altitude=null,theme){
 }
 function daisy(x,y,s,pink){at(x,y,s,()=>{box(-2,-15,4,19,'#288546');dot(6,-4,7,'#288546',3);for(let i=0;i<5;i++)dot(Math.sin(i*1.257)*7,-19+Math.cos(i*1.257)*7,5,pink?'#ff739b':'#fffde1');dot(0,-19,5,'#ffb617')})}
 function land([x,y,w,h]){
+ if(cavernColors[stage.theme])return cavernLand(x,y,w,h,stage.theme);
  box(x,y,w,h,'#503750',14);box(x+4,y+5,w-8,h-10,'#975449',11);
  for(let j=0;j<(h-52)/30;j++)for(let i=0;i<(w-40)/40;i++){let a=x+18+i*40+rand(i+j)*12,b=y+40+j*30;poly(rand(i*j+j)>.5?'#b76b48':'#784044',a-11,b,a,b-8,a+14,b,a,b+12)}
  for(let i=0;i<w-19;i+=17)box(x+i,y,20,19+rand(i)*13,'#316d46',9);

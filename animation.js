@@ -62,6 +62,11 @@ function drawHero(){
  at(p.x,p.y,1,()=>{
   if(p.immune>0&&Math.sin(clock*32)>0)c.globalAlpha=.4;
   if(!air)dot(0,0,23,'#1b372755',5);
+  if(run.bonus.shield>0){
+   dot(0,-44,37,'#ffe27729',49);
+   c.beginPath();c.ellipse(0,-44,37,49,0,0,Math.PI*2);
+   c.strokeStyle='#ffdc70ce';c.lineWidth=2;c.stroke()
+  }
   c.scale(p.dir,1);c.rotate(tilt);c.scale(1+squash*.65,1-squash);
   c.drawImage(sprites[choice][pose],-42,-89,84,95);
   if(shooting){

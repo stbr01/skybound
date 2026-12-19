@@ -5,15 +5,19 @@ const spells=[
 ];
 const novaDuration=.5,novaRadius=225;
 function abilityName(){return spells[p.spell].names[choice]}
-function manaCost(){return spells[p.spell].cost}
+function manaCost(){
+ if(p.spell===2)return p.lv>=9?28:35;
+ return spells[p.spell].cost*(p.lv>=7 ? .75 : 1)
+}
 // Saved power is a rank starting at 1. Keep ranks intact when balancing upgrades.
 const damagePerUpgrade=.5;
 function spellDamage(){return 1+(p.power-1)*damagePerUpgrade+spells[p.spell].bonus}
 function formatDamage(value){return value.toLocaleString('de-DE')}
 function nextSpell(){return spells[p.spell+1]?.level<=p.lv?p.spell+1:0}
 function syncAbility(){
- const locked=p.lv<2,canSwitch=p.lv>=3,bolt=$('#bolt'),button=$('#switch');
- bolt.disabled=locked;
+ const silent=mode==='play'&&run.trial==='silent';
+ const locked=silent||p.lv<2,canSwitch=p.lv>=3,bolt=$('#bolt'),button=$('#switch');
+ bolt.disabled=locked;bolt.hidden=silent;
  bolt.setAttribute('aria-label',locked?'Magie ab Stufe 2':abilityName());
  bolt.classList.toggle('nova',p.spell===2);
  button.hidden=locked||mode!=='play';button.disabled=!canSwitch;
@@ -25,16 +29,21 @@ function syncAbility(){
  button.setAttribute('aria-label',abilityName()+', '+stats+(canSwitch?'. Wechseln zu '+spells[nextSpell()].names[choice]:''))
 }
 function switchAbility(){
- if(mode!=='play'||p.lv<3)return;
+ if(mode!=='play'||run.trial==='silent'||p.lv<3)return;
  p.spell=nextSpell();syncAbility();tone(520)
 }
 function cast(){
- if(p.lv<2||p.cool>0||p.mp<manaCost())return;
+ if(run.trial==='silent'||p.lv<2||p.cool>0||p.mp<manaCost())return;
+ // Don't spend mana on an immune boss when holding the cast button.
+ if(enemies.some(e=>e.boss&&e.immune>0))return;
  p.mp-=manaCost();p.cool=p.spell===2 ? .75 : .32;p.castTime=.32;
  // A cast keeps its damage even if the player levels up while it is in flight.
  const damage=spellDamage();
  if(p.spell===2){
-  shots.push({nova:true,x:p.x,y:p.y-40,life:novaDuration,radius:0,targets:new Set(),damage});
+  const reach=p.lv>=9?300:novaRadius;
+  impact(p.x,p.y-40,3,choice?'#bcffff':'#ffd353');
+  if(!choice)lightGround(reach);
+  shots.push({nova:true,reach,x:p.x,y:p.y-40,life:novaDuration,radius:0,targets:new Set(),damage});
   tone(choice?260:480,.46,choice?1560:70);tone(choice?520:240,.32,choice?1040:120)
  }else if(p.spell===1){
   shots.push({x:p.x+p.dir*18,y:p.y-32,v:p.dir*615,life:1.04,damage});
@@ -47,7 +56,7 @@ function cast(){
 function advanceShots(dt){
  for(const f of shots){
   f.life-=dt;
-  if(f.nova)f.radius=novaRadius*(1-(Math.max(0,f.life)/novaDuration)**2);
+  if(f.nova)f.radius=f.reach*(1-(Math.max(0,f.life)/novaDuration)**2);
   else if(f.jet){
    f.x=p.x+f.dir*20;f.y=p.y-36;
    f.length=145*Math.min(1,(.24-f.life)/.09,Math.max(0,f.life)/.07)
@@ -56,7 +65,7 @@ function advanceShots(dt){
 }
 function hits(f,e){
  if(f.life<=0||f.targets?.has(e))return false;
- const king=e.kind==='king',dy=Math.abs(f.y-e.y+(king?40:22));
+ const king=e.boss,dy=Math.abs(f.y-e.y+(king?40:22));
  if(f.nova)return Math.hypot(f.x-e.x,dy)<=f.radius+(king?42:22);
  if(!f.jet)return Math.abs(f.x-e.x)<(king?58:34)&&dy<(king?49:31);
  const distance=(e.x-f.x)*f.dir;

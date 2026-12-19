@@ -30,7 +30,7 @@ const stages=[{
  mana:[[4,460],[8,660],[14,690],[17,2160],[20,3470]],
  hearts:[[10,450],[24,2730]],
  platforms:[...climb,...peakPath],flags:[[90,climb[6][1]],[85,climb[12][1]],[760,summit],[2415,summit],[3880,summit]]
-},bridges,arena,moon,forest,stars];
+},bridges,arena,moon,forest,stars,storm,grotto,magma,core];
 const totalEnemies=stages.reduce((n,s)=>n+s.enemies.length,0);
 let stage,level,finish,checkpoint,camY,entryStats,items;
 function collectItems(){
@@ -62,22 +62,25 @@ function drawItems(){
   })
  }
 }
-function enterStage(next){
- stage=next;level=stage.platforms;finish=stage.finish;
- Object.assign(p,{x:100,y:590,vx:0,vy:0,dir:1,hp:p.maxHp,mp:p.maxMp,immune:0,land:0,cool:0,castTime:0,grace:coyoteTime,buffer:0,jumpControl:false,braking:false,ground:true,floor:590});
- entryStats={...p};cam=camY=checkpoint=0;shots=[];fx=[];
+function enterStage(next,trial='',difficulty=difficultyFor(choice)){
+ setLook(choice,campaign.gear);
+ stage=next;level=createTerrain(stage);finish=stage.finish;
+ Object.assign(p,{x:100,y:590,vx:0,vy:0,dir:1,hp:p.maxHp,mp:p.maxMp,immune:0,land:0,cool:0,castTime:0,grace:coyoteTime,buffer:0,jumpControl:false,braking:false,ground:true,floor:590,tile:level[0],wallLock:0,dashTime:0,dashCool:0,airUsed:false});
+ entryStats={...p};cam=camY=checkpoint=0;shots=[];fx=[];embers=[];hazards=[];ripples=[];tremor=0;
  items=['mana','hearts'].flatMap(kind=>stage[kind].map(([i,x])=>({x,y:level[i][1]-39,heart:kind==='hearts',taken:false})));
- enemies=spawnEnemies(stage.enemies);
+ enemies=spawnEnemies(stage.enemies,difficulty);beginRun(trial,difficulty);
+ if(needsGuide())return instructions(true);
  show('play');tone(400,.25,900)
 }
-function retry(){p={...entryStats};enterStage(stage)}
+function retry(){p={...entryStats};enterStage(stage,run.trial,run.difficulty)}
 function completeStage(){
  tone(450,.6,1600);
- const cleared=stages.indexOf(stage)+1,next=stages[cleared],status=saveProgress(cleared);
- if(next){
-  const title=stage===arena?'König besiegt!':`Etappe ${cleared} geschafft!`;
-  dialog('cleared',title,`${names[choice]} · Stufe ${p.lv} · ${status}`,[[`Weiter: ${cleared+1} · ${next.name}`,()=>enterStage(next)],menuAction])
- }else dialog('won',`Alle ${cleared} Etappen geschafft!`,`${names[choice]} · Stufe ${p.lv} · ${p.kills} von ${totalEnemies} Gegnern besiegt · ${status}`,[['Nochmal spielen',newGame],menuAction])
+ const cleared=run.index+1,replay=cleared<=campaign.cleared,status=finishRun();
+ const next=stages[campaign.cleared],mapAction=['Weltkarte',openMap];
+ const title=stage===arena?'König besiegt!':stage===storm?'Sturmeule besiegt!':`Etappe ${cleared} geschafft!`;
+ if(replay)dialog('cleared',title,status,[mapAction,['Erneut spielen',()=>enterStage(stage,run.trial,run.difficulty)],menuAction]);
+ else if(next)dialog('cleared',title,status,[[`Weiter: ${cleared+1} · ${next.name}`,()=>enterStage(next)],mapAction,menuAction]);
+ else dialog('won',`Alle ${cleared} Etappen geschafft!`,status,[mapAction,['Neues Spiel',newGame],menuAction])
 }
 function climbing(){return stage===stages[1]&&checkpoint<3}
 function progress(){
@@ -98,11 +101,12 @@ function checkFlag(){
  if(!flag)return;
  const [x,y]=flag;
  if(climbing()?p.y>y:p.x<x)return;
- checkpoint++;burst(p.x,p.y-80,'#fff78a','Kontrollpunkt!');tone(650)
+ checkpoint++;burst(p.x,p.y-80,'#fff78a',ghostCheckpoint());tone(650)
 }
 function respawn(){
+ if(run.track)run.track.warp=true;
  const [x,y]=stage.flags[checkpoint-1]||[100,590];
- Object.assign(p,{x,y:y-32,floor:y,vx:0,vy:0,grace:0,ground:false});
+ Object.assign(p,{x,y:y-32,floor:y,vx:0,vy:0,grace:0,ground:false,tile:null,dashTime:0,wallLock:0,airUsed:false});
  trackCamera(1)
 }
 function checkSpring(){
@@ -126,13 +130,19 @@ function scenery(){
  for(const a of level){
   const [x,y,w,h]=a;
   if(x+w<cam||x>cam+W||y>camY+H-worldY||y+h<camY-worldY)continue;
-  if(h===220&&H-worldY>800)box(x,y+196,w,H-worldY-y,'#503750');
-  land(a)
+  if(h===220&&H-worldY>800)box(x,y+196,w,H-worldY-y,cavernColors[stage.theme]?.[0]||'#503750');
+  if(a.origin!==undefined&&!run.revealed){
+   if(a.travel)text('✦',x,y-8,28,'#fff37c','center',4);
+   continue
+  }
+  if(a.gone){box(x,y,w,5,'#ffb34388',2);continue}
+  land(a);drawSurface(a)
  }
  stage.springs?.forEach(drawSpring);
  stage.flags.forEach(([x,y],i)=>{
   box(x-4,y-112,8,110,'#754055');dot(x,y-112,8,'#ffc635');
-  poly(i<checkpoint?'#ff437a':'#fffdeb',x,y-106,x+60,y-87,x,y-67)
+  const sway=reducedMotion.matches?0:Math.sin(clock*4+i)*5;
+  poly(i<checkpoint?'#ff437a':'#fffdeb',x,y-106,x+28,y-100+sway,x+60,y-87-sway,x+28,y-76+sway,x,y-67)
  });
  if(stage===stages[1]){
   // Mark the turns on the switchbacks and the exit to the ridge.
@@ -148,6 +158,12 @@ function scenery(){
    box(-37,-160,74,164,'#352545',37);
    box(-17,-104,34,41,'#ffd64b',15);box(-10,-97,20,30,'#352545',10);
    box(-24,-85,48,37,'#ffd64b',6);dot(0,-68,6,'#352545')
-  }else text('★',0,-145+Math.sin(clock*3)*6,72,'#ffdc34','center',8)
+  }else{
+   if(!reducedMotion.matches)for(let i=0;i<8;i++){
+    const a=clock*1.6+i*Math.PI/4;
+    dot(57*Math.sin(a),-90+98*Math.cos(a),3,'#fff686')
+   }
+   text('★',0,-145+Math.sin(clock*3)*6,72,'#ffdc34','center',8)
+  }
  })
 }

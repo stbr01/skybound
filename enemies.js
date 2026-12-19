@@ -14,26 +14,33 @@ const peakEnemies=[
  [21,4240,'slime'],[22,1460,'bee'],[23,1960,'bee'],[24,2660,'slime'],
  [25,3270,'bee'],[26,4110,'bee']
 ];
-const enemyHealth={slime:1,bee:1,sprout:2,crab:3,king:5};
-function spawnEnemies(encounters){
+const enemyHealth={slime:1,bee:1,sprout:2,crab:3,bat:2,lantern:3,king:12,owl:15,golem:18};
+function spawnEnemies(encounters,difficulty=1){
  return encounters.map(([i,x,kind],j)=>{
   const [a,y,w]=level[i];
-  const hp=enemyHealth[kind],enemy={kind,x,y,hp,maxHp:hp,immune:0};
-  if(kind==='king')return {...enemy,v:-1,rest:1.6,dash:0};
-  return {...enemy,base:y,age:j*.43,left:Math.max(a+28,x-105),right:Math.min(a+w-28,x+105),v:(j%2?1:-1)*(65+j%4*11)}
+  const boss=kind==='king'||kind==='owl'||kind==='golem';
+  const elite=!boss&&stages.indexOf(stage)>3&&j%2===0;
+  const adjustment=difficulties[difficulty].health*(boss?3:1);
+  const hp=Math.max(1,enemyHealth[kind]+(elite?2:0)+adjustment);
+  const enemy={kind,x,y,base:y,hp,maxHp:hp,immune:0};
+  if(boss)return spawnBoss(enemy);
+  return {...enemy,elite,age:j*.43,left:Math.max(a+28,x-105),right:Math.min(a+w-28,x+105),v:(j%2?1:-1)*(65+j%4*11)}
  })
 }
-function damageEnemy(e,shot){
- if(e.dead||e.immune>0)return;
- const damage=shot?shot.damage:1;
+function damageEnemy(e,shot,burn=false){
+ if(e.dead||!burn&&e.immune>0)return;
+ const damage=burn ? .5 : shot?shot.damage:1;
  e.hp=Math.max(0,e.hp-damage);
  if(e.hp===0){
-  if(e.kind==='king')burst(e.x,e.y-90,'#fff78a','Sternentor offen!');
+  if(e.boss)burst(e.x,e.y-90,'#fff78a','Sternentor offen!');
   kill(e);return
  }
- e.immune=e.kind==='king' ? .45 : .15;
+ if(burn){burst(e.x,e.y-35,'#ff8521','−0,5');return}
+ if(shot)applyElement(e,shot);
+ if(e.boss&&!shot)p.mp=Math.min(p.maxMp,p.mp+10);
+ e.immune=e.boss ? .28 : .15;
  burst(e.x,e.y-50,shot?(choice?'#38dcff':'#ff6829'):'#ffc635','−'+formatDamage(damage));
- tone(160,.15,420)
+ enemyCue(e,false)
 }
 function drawEnemyHealth(e,y,step){
  const width=e.maxHp*step;
@@ -46,10 +53,36 @@ function drawEnemyHealth(e,y,step){
 }
 function moveEnemy(e,dt){
  e.immune-=dt;
- if(e.kind==='king')return moveKing(e,dt);
+ dt=updateElements(e,dt);
+ if(e.dead||!dt)return;
+ if(e.boss)return moveBoss(e,dt);
  if(e.immune>0)return;
+ if(e.elite)dt*=1.14;
  e.age+=dt;
  let speed=1;
+ if(e.kind==='bat'){
+  const phase=e.age%3;
+  e.alert=phase>1.3&&phase<1.95;
+  const dive=phase<1.95?0:Math.sin(Math.PI*(phase-1.95)/1.05);
+  e.y=e.base-108+101*dive;
+  speed=e.alert?0:.65+2.5*dive
+ }
+ if(e.kind==='lantern'){
+  // Lock direction during the wind-up. A shot cannot cross the entire level.
+  if(e.alert){
+   e.charge-=dt;
+   if(e.charge<=0){
+    hazards.push({spark:true,x:e.x+e.aim*24,y:e.y-23,v:e.aim*245,life:1.75});
+    e.alert=false;e.cool=2.3;tone(360,.18,95)
+   }
+  }else{
+   e.cool=(e.cool||0)-dt;
+   if(e.cool<=0&&Math.abs(p.x-e.x)<390&&Math.abs(p.y-e.y)<80){
+    e.alert=true;e.charge=.85;e.aim=p.x<e.x?-1:1
+   }
+  }
+  speed=e.alert?0:.48
+ }
  if(e.kind==='bee')e.y=e.base-56+34*Math.sin(e.age*3);
  if(e.kind==='sprout'){
   const phase=e.age%2;
@@ -67,16 +100,35 @@ function moveEnemy(e,dt){
  if(e.x<e.left||e.x>e.right){e.x=Math.max(e.left,Math.min(e.right,e.x));e.v=-e.v}
 }
 function drawEnemy(e){
- if(e.kind==='king')return drawKing(e);
+ if(e.boss)return drawBoss(e);
  if(e.x<cam-55||e.x>cam+W+55)return;
  if(e.maxHp>1)drawEnemyHealth(e,e.y-(e.alert?88:73),16);
+ if(e.elite)text('◆',e.x-10-e.maxHp*8,e.y-(e.alert?83:68),15,'#ffda45','center',3);
  if(e.kind==='slime'){slime(e);return}
  const ink='#36213e',wave=Math.sin(e.age*20);
  dot(e.x,e.base,26-(e.base-e.y)*.13,'#25304255',5);
  at(e.x,e.y,1,()=>{
   if(e.immune>0)c.globalAlpha=.55;
   c.scale(Math.sign(e.v),e.compress?.72:1);
-  if(e.kind==='bee'){
+  if(e.kind==='bat'){
+   for(const side of [-1,1]){
+    const y=e.alert?-54:-31+14*wave;
+    poly(ink,side*13,-32,side*46,y,side*39,y+28,side*30,y+22,side*18,-8);
+    poly('#a184fc',side*18,-28,side*41,y+6,side*36,y+20,side*30,y+16,side*20,-13);
+    poly(ink,side*21,-50,side*19,-24,side*6,-34)
+   }
+   dot(0,-22,23,ink);dot(0,-22,19,'#7353cc');
+   for(const i of [-1,1])poly('white',i*3,-11,i*7,-4,i*9,-12);
+   if(e.alert)text('↓',0,-50,28,'#ffda37','center',4)
+  }else if(e.kind==='lantern'){
+   box(-22,-45,44,43,ink,12);box(-18,-40,36,32,'#f37127',9);
+   box(-25,-47,50,9,ink,4);box(-25,-9,50,9,ink,4);
+   flame(0,-46,e.alert?1.12:.64);
+   if(e.alert){
+    const dir=e.aim*Math.sign(e.v);
+    for(let i=0;i<3;i++)text(dir>0?'›':'‹',dir*(32+15*i),-15,29,'#ffe45b','center',3)
+   }
+  }else if(e.kind==='bee'){
    for(const i of [-1,1]){
     const y=-43-wave*8;
     dot(i*12,y,12,ink,16+wave*5);dot(i*12,y,9,'#defaff',13+wave*5);
