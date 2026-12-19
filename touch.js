@@ -22,7 +22,7 @@ for(const button of document.querySelectorAll('#pad button')){
   if(mode!=='play')return;
   e.preventDefault();button.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId,button);button.classList.add('pressed');
-  if(button.id==='jump')p.buffer=.13;
+  if(button.id==='jump')p.buffer=jumpBuffer;
   if(button.id==='bolt')pendingShot=true
  };
  button.onpointerup=button.onpointercancel=button.onlostpointercapture=e=>release(e.pointerId);

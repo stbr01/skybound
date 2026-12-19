@@ -30,7 +30,7 @@ const stages=[{
  mana:[[4,460],[8,660],[14,690],[17,2160],[20,3470]],
  hearts:[[10,450],[24,2730]],
  platforms:[...climb,...peakPath],flags:[[90,climb[6][1]],[85,climb[12][1]],[760,summit],[2415,summit],[3880,summit]]
-}];
+},bridges,arena,moon,forest,stars];
 const totalEnemies=stages.reduce((n,s)=>n+s.enemies.length,0);
 let stage,level,finish,checkpoint,camY,entryStats,items;
 function collectItems(){
@@ -64,7 +64,7 @@ function drawItems(){
 }
 function enterStage(next){
  stage=next;level=stage.platforms;finish=stage.finish;
- Object.assign(p,{x:100,y:590,vx:0,vy:0,dir:1,hp:p.maxHp,mp:p.maxMp,immune:0,land:0,cool:0,grace:.1,buffer:0,ground:true,floor:590});
+ Object.assign(p,{x:100,y:590,vx:0,vy:0,dir:1,hp:p.maxHp,mp:p.maxMp,immune:0,land:0,cool:0,castTime:0,grace:coyoteTime,buffer:0,jumpControl:false,braking:false,ground:true,floor:590});
  entryStats={...p};cam=camY=checkpoint=0;shots=[];fx=[];
  items=['mana','hearts'].flatMap(kind=>stage[kind].map(([i,x])=>({x,y:level[i][1]-39,heart:kind==='hearts',taken:false})));
  enemies=spawnEnemies(stage.enemies);
@@ -73,19 +73,22 @@ function enterStage(next){
 function retry(){p={...entryStats};enterStage(stage)}
 function completeStage(){
  tone(450,.6,1600);
- if(stage===stages[0]){
-  dialog('cleared','Etappe 1 geschafft!',`Weiter zum Wolkenstieg · Stufe ${p.lv} bleibt erhalten`,[['Etappe 2 starten',()=>enterStage(stages[1])],menuAction]);
- }else dialog('won','Beide Etappen geschafft!',`${names[choice]} · Stufe ${p.lv} · ${p.kills} von ${totalEnemies} Gegnern besiegt`,[['Nochmal spielen',start],menuAction])
+ const cleared=stages.indexOf(stage)+1,next=stages[cleared],status=saveProgress(cleared);
+ if(next){
+  const title=stage===arena?'König besiegt!':`Etappe ${cleared} geschafft!`;
+  dialog('cleared',title,`${names[choice]} · Stufe ${p.lv} · ${status}`,[[`Weiter: ${cleared+1} · ${next.name}`,()=>enterStage(next)],menuAction])
+ }else dialog('won',`Alle ${cleared} Etappen geschafft!`,`${names[choice]} · Stufe ${p.lv} · ${p.kills} von ${totalEnemies} Gegnern besiegt · ${status}`,[['Nochmal spielen',newGame],menuAction])
 }
 function climbing(){return stage===stages[1]&&checkpoint<3}
 function progress(){
- if(stage===stages[0])return Math.min(1,p.x/finish);
+ if(stage!==stages[1])return Math.min(1,p.x/finish);
  return climbing()?Math.min(.5,(590-p.floor)/(590-summit)*.5):.5+.5*Math.min(1,Math.max(0,(p.x-760)/(finish-760)))
 }
 function trackCamera(blend){
  const x=Math.max(0,Math.min(finish+230-W,p.x-W*(climbing() ? .48 : .35)));
  // Follow landings rather than bobbing with every jump. Look down after a miss.
- const y=Math.min(0,Math.max(stage.top-590,Math.max(p.floor,p.y-110)-505));
+ const floorView=Math.max(stage.top-590,Math.max(p.floor,p.y-110)-505);
+ const y=Math.min(0,floorView,p.y-200);
  cam+=(x-cam)*blend;camY+=(y-camY)*blend
 }
 function checkFlag(){
@@ -102,6 +105,23 @@ function respawn(){
  Object.assign(p,{x,y:y-32,floor:y,vx:0,vy:0,grace:0,ground:false});
  trackCamera(1)
 }
+function checkSpring(){
+ if(!p.ground||!stage.springs)return;
+ for(const [x,y] of stage.springs)if(p.y===y&&Math.abs(p.x-x)<42){
+  p.ground=false;p.jumpControl=false;p.grace=p.buffer=0;p.vy=-Math.max(1150,p.jump);
+  burst(x,y-20,'#ffec68');tone(275,.3,1250);return
+ }
+}
+function drawSpring([x,y]){
+ at(x,y,1,()=>{
+  box(-42,-13,84,16,'#67294e',7);box(-39,-12,78,10,'#ff5381',5);
+  for(let i=0;i<2;i++){
+   const h=-23-i*17+4*Math.sin(clock*5);
+   poly('#542443',-24,h,-24,h-10,0,h-24,24,h-10,24,h,0,h-12);
+   poly('#ffda34',-21,h-4,-21,h-9,0,h-21,21,h-9,21,h-4,0,h-16)
+  }
+ })
+}
 function scenery(){
  for(const a of level){
   const [x,y,w,h]=a;
@@ -109,6 +129,7 @@ function scenery(){
   if(h===220&&H-worldY>800)box(x,y+196,w,H-worldY-y,'#503750');
   land(a)
  }
+ stage.springs?.forEach(drawSpring);
  stage.flags.forEach(([x,y],i)=>{
   box(x-4,y-112,8,110,'#754055');dot(x,y-112,8,'#ffc635');
   poly(i<checkpoint?'#ff437a':'#fffdeb',x,y-106,x+60,y-87,x,y-67)
@@ -123,6 +144,10 @@ function scenery(){
  at(finish,stage.top,1,()=>{
   box(-53,-178,106,180,'#53355e',53);box(-47,-172,94,174,'#ffda43',47);
   box(-37,-160,74,164,gradient(-160,0,'#fffcc1','#ff87df','#834cfb'),37);
-  text('★',0,-145+Math.sin(clock*3)*6,72,'#ffdc34','center',8)
+  if(gateLocked()){
+   box(-37,-160,74,164,'#352545',37);
+   box(-17,-104,34,41,'#ffd64b',15);box(-10,-97,20,30,'#352545',10);
+   box(-24,-85,48,37,'#ffd64b',6);dot(0,-68,6,'#352545')
+  }else text('★',0,-145+Math.sin(clock*3)*6,72,'#ffdc34','center',8)
  })
 }

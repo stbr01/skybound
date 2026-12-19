@@ -45,23 +45,27 @@ function fireball(f){
  })
 }
 function drawHero(){
- const air=!p.ground,shooting=p.cool>.17;
+ const air=!p.ground,shooting=p.castTime>.17;
  let pose='idle',tilt=0,squash=0;
  if(air){
   pose=p.vy < -185?'rise':p.vy>185?'fall':'apex';
   tilt=.14*Math.min(1,Math.abs(p.vx)/300)*Math.sin(p.vy/340);
   squash=-.08*Math.min(1,Math.abs(p.vy)/720)
  }else if(p.land>0){pose='land';squash=.2*Math.sin(Math.PI*p.land/.14)}
- else if(Math.abs(p.vx)>30)pose=Math.sin(clock*22)>0?'run':'stride';
- if(shooting){pose=air?'aircast':'cast';tilt=-.12*(p.cool-.17)/.15}
- else if(p.cool>.06&&!air)pose='recover';
+ else if(Math.abs(p.vx)>30){
+  // Tie the stride to distance, including the first few steps and braking.
+  pose=p.braking?'land':Math.sin(p.x*.073)>0?'run':'stride';
+  tilt=p.braking?-.2*p.dir*p.vx/p.speed:.13*Math.abs(p.vx)/p.speed
+ }
+ if(shooting){pose=air?'aircast':'cast';tilt=-.12*(p.castTime-.17)/.15}
+ else if(p.castTime>.06&&!air)pose='recover';
  at(p.x,p.y,1,()=>{
   if(p.immune>0&&Math.sin(clock*32)>0)c.globalAlpha=.4;
   if(!air)dot(0,0,23,'#1b372755',5);
   c.scale(p.dir,1);c.rotate(tilt);c.scale(1+squash*.65,1-squash);
   c.drawImage(sprites[choice][pose],-42,-89,84,95);
   if(shooting){
-   const flash=(p.cool-.17)/.15;
+   const flash=(p.castTime-.17)/.15;
    (choice?droplet:flame)(29,-34,flash*.88);
    for(let j=0;j<7;j++){
     const a=j*.91,r=13+(1-flash)*18;

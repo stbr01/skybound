@@ -14,13 +14,38 @@ const peakEnemies=[
  [21,4240,'slime'],[22,1460,'bee'],[23,1960,'bee'],[24,2660,'slime'],
  [25,3270,'bee'],[26,4110,'bee']
 ];
+const enemyHealth={slime:1,bee:1,sprout:2,crab:3,king:5};
 function spawnEnemies(encounters){
  return encounters.map(([i,x,kind],j)=>{
   const [a,y,w]=level[i];
-  return {x,y,base:y,kind,age:j*.43,left:Math.max(a+28,x-105),right:Math.min(a+w-28,x+105),v:(j%2?1:-1)*(65+j%4*11)}
+  const hp=enemyHealth[kind],enemy={kind,x,y,hp,maxHp:hp,immune:0};
+  if(kind==='king')return {...enemy,v:-1,rest:1.6,dash:0};
+  return {...enemy,base:y,age:j*.43,left:Math.max(a+28,x-105),right:Math.min(a+w-28,x+105),v:(j%2?1:-1)*(65+j%4*11)}
  })
 }
+function damageEnemy(e,shot){
+ if(e.dead||e.immune>0)return;
+ const damage=shot?shot.damage:1;
+ e.hp=Math.max(0,e.hp-damage);
+ if(e.hp===0){
+  if(e.kind==='king')burst(e.x,e.y-90,'#fff78a','Sternentor offen!');
+  kill(e);return
+ }
+ e.immune=e.kind==='king' ? .45 : .15;
+ burst(e.x,e.y-50,shot?(choice?'#38dcff':'#ff6829'):'#ffc635','−'+damage);
+ tone(160,.15,420)
+}
+function drawEnemyHealth(e,y,step){
+ const width=e.maxHp*step;
+ box(e.x-width/2-4,y-step*.45,width+8,step*.9,'#252044',step*.3);
+ for(let i=0;i<e.maxHp;i++){
+  box(e.x-width/2+i*step+1,y-step*.27,step-2,step*.54,i<e.hp?'#ff6484':'#665677',step*.18)
+ }
+}
 function moveEnemy(e,dt){
+ e.immune-=dt;
+ if(e.kind==='king')return moveKing(e,dt);
+ if(e.immune>0)return;
  e.age+=dt;
  let speed=1;
  if(e.kind==='bee')e.y=e.base-56+34*Math.sin(e.age*3);
@@ -40,11 +65,14 @@ function moveEnemy(e,dt){
  if(e.x<e.left||e.x>e.right){e.x=Math.max(e.left,Math.min(e.right,e.x));e.v=-e.v}
 }
 function drawEnemy(e){
+ if(e.kind==='king')return drawKing(e);
  if(e.x<cam-55||e.x>cam+W+55)return;
+ if(e.maxHp>1)drawEnemyHealth(e,e.y-(e.alert?88:73),16);
  if(e.kind==='slime'){slime(e);return}
  const ink='#36213e',wave=Math.sin(e.age*20);
  dot(e.x,e.base,26-(e.base-e.y)*.13,'#25304255',5);
  at(e.x,e.y,1,()=>{
+  if(e.immune>0)c.globalAlpha=.55;
   c.scale(Math.sign(e.v),e.compress?.72:1);
   if(e.kind==='bee'){
    for(const i of [-1,1]){
