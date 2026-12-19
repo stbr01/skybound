@@ -6,7 +6,10 @@ const spells=[
 const novaDuration=.5,novaRadius=225;
 function abilityName(){return spells[p.spell].names[choice]}
 function manaCost(){return spells[p.spell].cost}
-function spellDamage(){return p.power+spells[p.spell].bonus}
+// Saved power is a rank starting at 1. Keep ranks intact when balancing upgrades.
+const damagePerUpgrade=.5;
+function spellDamage(){return 1+(p.power-1)*damagePerUpgrade+spells[p.spell].bonus}
+function formatDamage(value){return value.toLocaleString('de-DE')}
 function nextSpell(){return spells[p.spell+1]?.level<=p.lv?p.spell+1:0}
 function syncAbility(){
  const locked=p.lv<2,canSwitch=p.lv>=3,bolt=$('#bolt'),button=$('#switch');
@@ -15,7 +18,7 @@ function syncAbility(){
  bolt.classList.toggle('nova',p.spell===2);
  button.hidden=locked||mode!=='play';button.disabled=!canSwitch;
  button.classList.toggle('nova',p.spell===2);button.classList.toggle('water',!!choice);
- const stats=`${manaCost()} MP · ${spellDamage()} Schaden`;
+ const stats=`${manaCost()} MP · ${formatDamage(spellDamage())} Schaden`;
  const label=document.createElement('span');
  label.textContent=(canSwitch?'⇄ ':'')+abilityName();
  button.replaceChildren(label,stats+(canSwitch&&!touch?'  [↓]':''));

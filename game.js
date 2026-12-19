@@ -68,7 +68,7 @@ function upgrade(){
   ['Sprunghöhe +15 %',()=>p.jump*=Math.sqrt(1.15)],
   ['Ein Herz mehr & volle Heilung',()=>p.hp=++p.maxHp],
   ['Mana +25 & vollständig auffüllen',()=>p.mp=p.maxMp+=25],
-  ['Alle Zauber: +1 Schaden',()=>p.power++]
+  [`Alle Zauber: +${formatDamage(damagePerUpgrade)} Schaden`,()=>p.power++]
  ];
  dialog('upgrade',`Stufe ${p.lv}!`,unlock,skills.map(([label,apply],i)=>[`${i+1}.  ${label}`,()=>{apply();show('play');tone(780)}]))
 }

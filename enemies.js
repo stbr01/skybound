@@ -32,14 +32,16 @@ function damageEnemy(e,shot){
   kill(e);return
  }
  e.immune=e.kind==='king' ? .45 : .15;
- burst(e.x,e.y-50,shot?(choice?'#38dcff':'#ff6829'):'#ffc635','−'+damage);
+ burst(e.x,e.y-50,shot?(choice?'#38dcff':'#ff6829'):'#ffc635','−'+formatDamage(damage));
  tone(160,.15,420)
 }
 function drawEnemyHealth(e,y,step){
  const width=e.maxHp*step;
  box(e.x-width/2-4,y-step*.45,width+8,step*.9,'#252044',step*.3);
  for(let i=0;i<e.maxHp;i++){
-  box(e.x-width/2+i*step+1,y-step*.27,step-2,step*.54,i<e.hp?'#ff6484':'#665677',step*.18)
+  const x=e.x-width/2+i*step+1,fill=Math.min(1,e.hp-i);
+  if(fill<1)box(x,y-step*.27,step-2,step*.54,'#665677',step*.18);
+  if(fill>0)box(x,y-step*.27,(step-2)*fill,step*.54,'#ff6484',step*.18)
  }
 }
 function moveEnemy(e,dt){
