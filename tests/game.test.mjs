@@ -48,6 +48,57 @@ test('King phases, immunity, shockwave, gate and XP',()=>game()(`
  boss.immune=0;damageEnemy(boss,{damage:4});tick(1);
  assert.equal(hazards.length,0);assert.ok(!gateLocked());assert.equal(p.xp,20)
 `));
+
+test('Tap and hold produce different arcs and the rig settles after impact',()=>game()(`
+ function jump(hold){
+  start();if(hold)keys.add('ArrowUp');
+  p.buffer=jumpBuffer;tick(1);let top=p.y;
+  for(let i=0;i<140&&!p.ground;i++){tick(1);top=Math.min(top,p.y)}
+  assert.ok(p.ground);assert.equal(p.y,590);
+  tick(6);assert.ok(p.motion.land>0);
+  tick(30);assert.equal(p.motion.land,0);assert.ok(p.motion.air<.01);
+  return 590-top
+ }
+ const short=jump(false),full=jump(true);
+ assert.ok(short>75&&short<100);
+ assert.ok(full>145&&full<160);
+`));
+test('A wall jump can follow release, but wall grace expires and resets on retry',()=>game()(`
+ function slide(){
+  Object.assign(p,{x:307,y:495,vx:0,vy:130,grace:0,ground:false});
+  keys.add('ArrowRight');tick(1);assert.equal(p.wall,-1);
+  keys.clear()
+ }
+ slide();tick(4);p.buffer=jumpBuffer;tick(1);
+ assert.ok(p.vx<0&&p.vy<0);assert.equal(p.wallGrace,0);
+ retry();slide();tick(14);p.buffer=jumpBuffer;tick(1);
+ assert.ok(p.vy>0);retry();assert.equal(p.wallGrace,0)
+`));
+test('Moving ledges impart decaying momentum; a dash or respawn clears it',()=>game()(`
+ const platform=level.find(a=>a.travel);
+ Object.assign(p,{tile:platform,x:platform[0]+45,y:platform[1],floor:platform[1],lv:8,buffer:jumpBuffer});
+ keys.add('ArrowUp');tick(1);const drift=p.drift,x=p.x;
+ assert.ok(drift>0);tick(5);
+ assert.ok(p.x>x&&p.drift>0&&p.drift<drift);assert.equal(p.vx,0);
+ p.buffer=jumpBuffer;tick(1);assert.ok(p.motion.flip>0);
+ dash();assert.equal(p.drift,0);assert.equal(p.motion.flip,0);
+ tick(4);assert.ok(p.motion.dash>0);
+ respawn();assert.deepEqual(p.motion,freshMotion());assert.equal(p.drift,0)
+`));
+test('Each outfit has complete expression and limb cells and scoped SVG paints',()=>game()(`
+ for(const i of [0,1])for(let outfit=0;outfit<outfits.length;outfit++){
+  const {source,cells}=hero(i,'atlas',outfit,1);
+  assert.doesNotMatch(source,/undefined|NaN/);
+  for(const name of ['head','blink','hurt','focus','torso','curl','back','left','right','leftCuff','rightCuff','thigh','shin','shoe','necklace']){
+   assert.equal(cells[name].length,8)
+  }
+  assert.equal(!!cells.cloak,!!outfit);
+  const card=hero(i,'card',outfit,1,'-test');
+  for(const [,id] of card.matchAll(/url\\(#([^)]+)\\)/g)){
+   assert.ok(id.includes('-test-')&&card.includes('id="'+id+'"'))
+  }
+ }
+`));
 test('Wall jump, one air jump, dash distance, cooldown and mastery',()=>game()(`
  enemies=[];p.lv=6;keys.add('ArrowUp');p.buffer=.15;tick(27);
  p.buffer=.15;tick(1);assert.ok(p.airUsed&&p.vy<-600);

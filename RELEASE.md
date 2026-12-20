@@ -1,20 +1,31 @@
-# Skybound V1.22.1 · Öffentliche Beta
+# Skybound V1.23.1 · Öffentliche Beta
 
 Begleite Clara und Theresa durch elf Etappen bis zum Prismakern. Finde 33 Sterne,
 öffne versteckte Truhen und stelle dich drei Bossen. Unter **Ziele** kannst du
 die Schwierigkeit wählen und abgeschlossene Etappen im Zeitlauf oder ohne Magie
 wiederholen.
 
-## Neu in V1.22.1
+## Korrektur in V1.23.1
 
-- Eine kurze Einführung erklärt beim ersten Start Tastatur oder Touch-Steuerung.
-  Unter **Pause → Anleitung** kannst du sie erneut öffnen.
-- Ohne Web Audio bleibt das Spiel spielbar und blendet die Tonsteuerung aus.
-- Die veröffentlichte Version lädt den gesamten Spielcode als eine versionierte
-  Datei statt als 26 einzelne Skripte.
+In der **Ausrüstung** zeigt die Vorschau bei beiden Heldinnen die Beine wieder
+an der richtigen Stelle unter dem Oberkörper.
+
+## Neu in V1.23.0
+
+- Clara und Theresa haben neue Porträts und eigene Sprungbewegungen. Ihr
+  Gesichtsausdruck zeigt, wann sie zaubern oder getroffen werden.
+- Die Schritte passen sich dem Lauftempo an. Haare und Umhänge schwingen
+  beim Bremsen und beim Richtungswechsel nach.
+- Tippe die Sprungtaste für einen kurzen Sprung an oder halte sie für einen
+  hohen Sprung gedrückt. Nach dem Lösen von einer Wand bleibt noch ein kurzer
+  Moment für den Wandsprung. Bewegliche Plattformen geben beim Absprung Schwung.
+- Beim Doppelsprung ab Stufe 6 schlagen die Heldinnen einen Salto. Mit der
+  Systemeinstellung „Bewegung reduzieren“ entfallen der Salto, die Spurtstreifen
+  und die Animationen der Auswahlporträts.
 
 ## Hinweise zum Spielstand
 
+Spielstände aus V1.22.1 verwenden weiterhin dieselben Speicherplätze.
 Das Sternentor speichert deinen Fortschritt für die gewählte Heldin in diesem
 Browser. Kontrollpunkte gelten nur für den laufenden Versuch. Ein Wechsel des
 Geräts, Browsers oder der Internetadresse überträgt den Spielstand nicht.

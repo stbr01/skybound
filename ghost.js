@@ -109,6 +109,12 @@ function drawGhost(){
   dot(0,-43,32,'#53ffef77',46);
   if(distance>80)text('Geist',0,-100,16,'#a8fff6','center',4);
   c.scale(ghost.dir,1);
-  c.drawImage(sprites[choice][ghost.pose],-42,-89,84,95)
+  // Keep the original eight saved pose codes. Never advance the player's springs here.
+  const air=+['aircast','rise','apex','fall'].includes(ghost.pose);
+  const moving=+['run','stride'].includes(ghost.pose);
+  const motion={phase:ghost.x/100,run:moving,air,lift:ghost.pose==='rise'?-1:ghost.pose==='fall'?1:0,
+   skid:0,wall:0,dash:0,hit:0,lean:.2*moving,wind:moving*ghost.dir};
+  c.scale(heroScale,heroScale);
+  drawPuppet(motion,ghost.dir,+ghost.pose.endsWith('cast'),run.time)
  })
 }

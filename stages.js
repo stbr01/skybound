@@ -65,8 +65,8 @@ function drawItems(){
 function enterStage(next,trial='',difficulty=difficultyFor(choice)){
  setLook(choice,campaign.gear);
  stage=next;level=createTerrain(stage);finish=stage.finish;
- Object.assign(p,{x:100,y:590,vx:0,vy:0,dir:1,hp:p.maxHp,mp:p.maxMp,immune:0,land:0,cool:0,castTime:0,grace:coyoteTime,buffer:0,jumpControl:false,braking:false,ground:true,floor:590,tile:level[0],wallLock:0,dashTime:0,dashCool:0,airUsed:false});
- entryStats={...p};cam=camY=checkpoint=0;shots=[];fx=[];embers=[];hazards=[];ripples=[];tremor=0;
+ Object.assign(p,{x:100,y:590,vx:0,vy:0,dir:1,hp:p.maxHp,mp:p.maxMp,immune:0,cool:0,castTime:0,grace:coyoteTime,buffer:0,jumpControl:false,braking:false,ground:true,floor:590,tile:level[0],wallLock:0,dashTime:0,dashCool:0,airUsed:false});
+ resetMovement();entryStats={...p};cam=camY=checkpoint=0;shots=[];fx=[];embers=[];hazards=[];ripples=[];tremor=0;
  items=['mana','hearts'].flatMap(kind=>stage[kind].map(([i,x])=>({x,y:level[i][1]-39,heart:kind==='hearts',taken:false})));
  enemies=spawnEnemies(stage.enemies,difficulty);beginRun(trial,difficulty);
  if(needsGuide())return instructions(true);
@@ -107,7 +107,7 @@ function respawn(){
  if(run.track)run.track.warp=true;
  const [x,y]=stage.flags[checkpoint-1]||[100,590];
  Object.assign(p,{x,y:y-32,floor:y,vx:0,vy:0,grace:0,ground:false,tile:null,dashTime:0,wallLock:0,airUsed:false});
- trackCamera(1)
+ resetMovement();trackCamera(1)
 }
 function checkSpring(){
  if(!p.ground||!stage.springs)return;

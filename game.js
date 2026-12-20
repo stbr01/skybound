@@ -9,13 +9,17 @@ function setLook(i,{outfit,amulet}){
  const key=outfit+':'+amulet;
  if(sprites[i]?.key===key)return;
  cards[i].innerHTML=`<span class="portrait" style="--color:${i?'#21cbbd':'#ff699a'}">${hero(i,'card',outfit,amulet)}</span><span class="name">${names[i]}</span>`;
- const poses={key};
- for(const pose of ['idle','rise','apex','fall','land','run','stride','cast','aircast','recover']){
-  const img=new Image();
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(hero(i,pose,outfit,amulet));
-  poses[pose]=img
- }
- sprites[i]=poses
+ // Decode one sheet per outfit, not an SVG per frame or pose.
+ const {cells,source}=hero(i,'atlas',outfit,amulet);
+ const image=new Image(),look={key,cells,image};
+ sprites[i]=look;
+ image.onload=()=>{
+  const sheet=document.createElement('canvas');
+  sheet.width=image.naturalWidth;sheet.height=image.naturalHeight;
+  sheet.getContext('2d').drawImage(image,0,0);
+  look.sheet=sheet;needsDraw=true
+ };
+ image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(source)
 }
 names.forEach((_,i)=>setLook(i,loadProgress(i)?.gear||starterGear(i)));
 function select(i){choice=i;refreshSave();
@@ -152,7 +156,7 @@ function hurt(fall){
  p.hp--;p.immune=1.5;tone(190,.3,60);
  if(p.hp<=0){dialog('lost','Noch ein Versuch?',`${p.kills} Gegner besiegt · Stufe ${p.lv}`,[['Etappe neu starten',retry],menuAction]);return}
  p.jumpControl=false;p.ground=false;p.grace=0;
- if(fall){respawn()}else{p.vy=-340;p.vx=-p.dir*270}
+ if(fall){respawn()}else{p.vy=-340;p.vx=-p.dir*270;p.motion.hit=.26}
 }
 function update(dt){
  run.time+=dt;updateImpacts(dt);
@@ -188,7 +192,7 @@ function update(dt){
  updateHazards(dt);if(mode!=='play')return;
  shots=shots.filter(f=>f.life>0);enemies=enemies.filter(e=>!e.dead);
  for(const a of fx){a.x+=a.vx*dt;a.y+=a.vy*dt;a.life-=dt;if(!a.label)a.vy+=470*dt}fx=fx.filter(a=>a.life>0);
- trackCamera(dt*7);sampleGhost();
+ animateHero(dt);trackCamera(dt*7);sampleGhost();
  if(p.xp>=p.need)upgrade();else if(p.x>=finish&&p.ground&&!gateLocked())completeStage()
 }
 function slime(e){at(e.x,e.y,1,()=>{
@@ -210,9 +214,10 @@ function hud(){
  if(p.lv>=2)$('#switch').style.top=132*size*canvas.clientHeight/H+'px';
  c.scale(size,size);
  box(22,20,293,104,'#143352ee',20);
- text('St. '+p.lv,40,52,19,'#ffda45','left');for(let i=0;i<p.maxHp;i++)text('♥',112+i*Math.min(25,190/p.maxHp),53,Math.min(25,195/p.maxHp),i<p.hp?'#ff6484':'#567087');
+ heroBadge();
+ for(let i=0;i<p.maxHp;i++)text('♥',133+i*Math.min(25,160/p.maxHp),53,Math.min(25,175/p.maxHp),i<p.hp?'#ff6484':'#567087');
  for(const [y,value,max,color,name] of [[66,p.mp,p.maxMp,'#43dafb','MP'],[92,p.xp,p.need,'#b4ed50','EP']]){
- text(name,40,y+13,14,'white','left');box(76,y,218,14,'#071e3c',7);box(76,y,218*value/max,14,color,7);text(`${Math.floor(value)} / ${max}`,185,y+12,12,'white','center',3)
+ text(name,122,y+13,14,'white','left');box(153,y,145,14,'#071e3c',7);box(153,y,145*value/max,14,color,7);text(`${Math.floor(value)} / ${max}`,225,y+12,12,'white','center',3)
  }
  c.restore();
  const starSize=touch?Math.min(1.6,W/490):1;

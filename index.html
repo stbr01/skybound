@@ -186,6 +186,20 @@ nav button[aria-pressed=false],nav button:disabled{background:#d5e0e6;color:#425
 }
 #shade:not([hidden])~nav{display:none}
 noscript{position:fixed;inset:0;display:grid;place-items:center;z-index:5;background:#163453;color:white;text-align:center;padding:24px}
+@keyframes heroBreathe{to{transform:translateY(-1.6px)}}
+@keyframes heroNod{to{transform:rotate(2.6deg)}}
+@keyframes swayLock{to{transform:rotate(3deg)}}
+@keyframes heroBlink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.065)}}
+@keyframes floatSpell{to{transform:translateY(-5px) rotate(6deg)}}
+@media(prefers-reduced-motion:no-preference){
+ .breathe{animation:heroBreathe 1.95s ease-in-out infinite alternate}
+ .nod{animation:heroNod 2.6s ease-in-out infinite alternate;transform-origin:0 12px}
+ .tress{animation:swayLock 1.85s ease-in-out infinite alternate;transform-origin:20px 0}
+ .eyelid{animation:heroBlink 4.7s ease-in-out infinite}
+ .wisp{animation:floatSpell 1.5s ease-in-out infinite alternate}
+ .card:nth-child(2) svg g{animation-delay:-1.43s}
+ .card:hover .wisp,.card:focus-visible .wisp{filter:drop-shadow(0 0 4px #fff)}
+}
 @media(prefers-reduced-motion:reduce){.card,.island{transition:none}}
 </style></head><body>
 <noscript>Bitte aktiviere JavaScript, um Skybound zu spielen.</noscript>
@@ -196,7 +210,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center;z-index:5;backgr
 <div class="ribbon">WÄHLE DEINE HELDIN</div><div id="cards"></div>
 <div id="launch"><button class="gold" id="start"><i class="play"></i><span id="startLabel">Abenteuer starten</span></button><button id="map">Weltkarte</button><button id="equipment">Ausrüstung</button><button id="goals" title="Ziele, Erfolge und Schwierigkeit">Ziele<small id="menuDifficulty"></small></button><button id="new" hidden>Neues Spiel</button></div>
 <div class="guide"><span><kbd>←</kbd><kbd>→</kbd> Laufen</span><span><kbd>↑</kbd> Halten: höher springen</span><span><kbd>Strg rechts</kbd> <b class="spell"></b></span></div><div class="mobileHint">Magie ab Stufe 2</div></main>
-<small id="version">V1.22.1</small>
+<small id="version">V1.23.1</small>
 <div id="pad" hidden><div>
 <button data-code="ArrowLeft" aria-label="Nach links"><svg viewBox="0 0 32 32"><path d="M2 16L17 2v9h13v10H17v9Z"/></svg></button>
 <button data-code="ArrowRight" aria-label="Nach rechts"><svg viewBox="0 0 32 32"><path d="M30 16L15 2v9H2v10h13v9Z"/></svg></button></div><div>

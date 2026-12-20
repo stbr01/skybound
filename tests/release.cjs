@@ -56,7 +56,35 @@ async function check(engine,url){
   const ev=s=>page.evaluate(s);
   assert.equal(await page.locator('#version').textContent(),version);
   const load=await ev('performance.getEntriesByType("navigation")[0].loadEventEnd');
-  await until(page,'sprites.flatMap(Object.values).filter(o=>o instanceof Image&&o.complete&&o.naturalWidth).length===20');
+  await until(page,'sprites.length===2&&sprites.every(s=>s.sheet?.width&&s.cells.head&&s.cells.shoe)');
+  // A decoded image can still paint transparent pixels. Check the actual sheets.
+  assert.ok(await ev(`sprites.every(({sheet,cells})=>{
+   const ctx=sheet.getContext('2d');
+   return ['head','blink','hurt','focus','torso','shoe'].every(name=>{
+    const [x,y,w,h]=cells[name];
+    const pixels=ctx.getImageData(x,y,w,h).data;
+    return pixels.some((channel,i)=>i%4===3&&channel>128)
+   })
+  })`));
+
+  // A mirrored pair must straddle the model centre, not the SVG's left edge.
+  for(const i of [1,0]){
+   await page.locator('.card').nth(i).click();
+   await page.click('#equipment');
+   const pieces=page.locator('#outfits .piece');
+   for(let j=0;j<await pieces.count();j++){
+    await pieces.nth(j).click();
+    const aligned=await page.locator('#model svg').evaluate(svg=>{
+     const view=svg.getBoundingClientRect(),center=view.left+view.width/2;
+     const legs=[...svg.querySelectorAll('.legs > g')].map(g=>g.getBoundingClientRect());
+     return legs.length===2&&legs[0].left>=view.left&&legs[1].right<=view.right&&
+      legs[0].left<center&&legs[1].right>center&&Math.abs(legs[0].left+legs[1].right-2*center)<1
+    });
+    assert.ok(aligned,engine+' wardrobe: hero '+i+', outfit '+j)
+   }
+   await page.click('#closeGear')
+  }
+  await page.locator('.card').first().focus();
   await page.keyboard.press('Enter');
   await until(page,'mode==="intro"');await fits(page,'#panel');
   assert.equal(await ev('run.time'),0);await page.keyboard.press('Enter');

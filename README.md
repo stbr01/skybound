@@ -1,4 +1,4 @@
-# Skybound · V1.22.1
+# Skybound · V1.23.1
 
 German-language browser platformer with Clara and Theresa. Eleven stages, three bosses,
 33 stars, 11 mana chests and timed replays. No runtime framework, external asset
@@ -19,6 +19,10 @@ source order, syntax-checks the result and writes `dist/`. The directory is rese
 for generated files. When upgrading from a pre-1.22.1 checkout, move the old
 `dist/` aside if it contains individual JS files. The build rejects unexpected
 files rather than silently publishing them.
+
+The V1.23.1 upload contains exactly `index.html`, `skybound-V1.23.1.js` and
+`_headers` at the archive root. Do not upload the parent project's separate
+`dist/`, reference photos or preview recordings. See `RELEASE.md` for player notes.
 
 ## Controls
 
