@@ -1,4 +1,4 @@
-# Skybound · V1.23.1
+# Skybound · V1.24.0
 
 German-language browser platformer with Clara and Theresa. Eleven stages, three bosses,
 33 stars, 11 mana chests and timed replays. No runtime framework, external asset
@@ -20,7 +20,7 @@ for generated files. When upgrading from a pre-1.22.1 checkout, move the old
 `dist/` aside if it contains individual JS files. The build rejects unexpected
 files rather than silently publishing them.
 
-The V1.23.1 upload contains exactly `index.html`, `skybound-V1.23.1.js` and
+The V1.24.0 upload contains exactly `index.html`, `skybound-V1.24.0.js` and
 `_headers` at the archive root. Do not upload the parent project's separate
 `dist/`, reference photos or preview recordings. See `RELEASE.md` for player notes.
 
@@ -38,6 +38,18 @@ The V1.23.1 upload contains exactly `index.html`, `skybound-V1.23.1.js` and
 Use **Ziele** for difficulty, objectives, achievements and replay challenges.
 **Zeitlauf** can record a ghost after completing a stage. Turning off the ghost
 disables both recording and playback. **Ohne Magie** disables spells for that run.
+
+## Equipment
+
+Choose **Ausrüstung** from the menu or map. Select a slot, preview a piece,
+then choose **Anlegen** for just that slot or **Set anlegen** for the entire
+collection. The five clothing slots are cosmetic. The separate amulet slot
+keeps its passive bonus and uses stardust for upgrades.
+
+Two collections are free, six unlock from campaign records and two are sold
+piece by piece. Coins are computed per heroine from first clears (8), unique
+stars (2) and unique chests (4), less purchases. All 50 items are attainable
+without repeat farming. Older outfit saves apply to all five slots.
 
 ## Storage
 

@@ -72,6 +72,12 @@ async function check(engine,url){
    await page.locator('.card').nth(i).click();
    await page.click('#equipment');
    const pieces=page.locator('#outfits .piece');
+   assert.equal(await pieces.count(),10);
+   for(const slot of ['head','chest','arms','legs','feet']){
+    await page.click('.slotButton[data-slot="'+slot+'"]');
+    assert.equal(await pieces.count(),10);
+    await pieces.nth(1).click();assert.equal(await page.textContent('#modelTag'),'Vorschau');
+   }
    for(let j=0;j<await pieces.count();j++){
     await pieces.nth(j).click();
     const aligned=await page.locator('#model svg').evaluate(svg=>{
@@ -105,7 +111,20 @@ async function check(engine,url){
   // Cross the real gate. The regression suite handles full route traversal.
   await ev('p.x=finish;p.y=590;p.vx=p.vy=0;run.stars=7;run.chest=true;p.maxMp+=10');
   await until(page,'mode==="cleared"');await fits(page,'#panel');
+
+  // Exercise an actual purchase and mix equipment before continuing the save.
+  await page.reload();await page.click('#equipment');
+  assert.equal(await page.textContent('#gearCoins'),'18');
+  await page.locator('#outfits .piece').nth(7).click();
+  await page.click('#wear');
+  assert.equal(await page.textContent('#gearCoins'),'10');
+  assert.equal(await page.textContent('#modelTag'),'Vorschau');
+  await page.click('#wear');
+  await page.click('.slotButton[data-slot="feet"]');
+  await page.locator('#outfits .piece').nth(1).click();await page.click('#wear');
   await page.reload();await page.click('#start');
+  await until(page,'sprites[0].sheet?.width>0');
+  assert.equal(await ev('sprites[0].key'),'7,0,0,0,1:null');
   assert.ok(await ev('stage===stages[1]&&p.maxMp===110'));
   assert.equal(await ev('musicEnabled'),!hasAudio);
   // Exercise an existing V1.22 save on the very same HTTP origin.
@@ -139,6 +158,8 @@ async function check(engine,url){
    await mobile.tap('#map');await fits(mobile,'#atlas');
    await mobile.tap('#chapter');await fits(mobile,'#atlas');
    await mobile.tap('#mapGear');await fits(mobile,'#wardrobe');
+   await mobile.tap('.slotButton[data-slot="arms"]');
+   await mobile.locator('#outfits .piece').nth(8).tap();await fits(mobile,'#gearDetail');
    await mobile.tap('#closeGear');await mobile.tap('#mapGoals');
    await mobile.tap('#trials button[value="race"]');await fits(mobile,'#journal');
    await mobile.tap('#awardsTab');await fits(mobile,'#journal');

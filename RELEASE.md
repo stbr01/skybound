@@ -1,9 +1,21 @@
-# Skybound V1.23.1 · Öffentliche Beta
+# Skybound V1.24.0 · Öffentliche Beta
 
 Begleite Clara und Theresa durch elf Etappen bis zum Prismakern. Finde 33 Sterne,
 öffne versteckte Truhen und stelle dich drei Bossen. Unter **Ziele** kannst du
 die Schwierigkeit wählen und abgeschlossene Etappen im Zeitlauf oder ohne Magie
 wiederholen.
+
+## Neu in V1.24.0
+
+- Stelle in **Ausrüstung** deinen eigenen Look aus 50 Teilen zusammen.
+  Für Kopf, Brust, Arme, Beine und Füße stehen jeweils zehn Teile zur Wahl.
+  Probiere auch gesperrte Teile an. **Anlegen** ändert nur den gewählten Platz,
+  **Set anlegen** wechselt alle fünf Teile. Dein Amulett bleibt aktiv.
+- Zwei Sets sind von Anfang an verfügbar. Sechs weitere schaltest du mit
+  Sternen, Truhen, Bossen und Prisma-Siegeln frei.
+- Kaufe Teile aus **Sonnenglut** und **Mondkatze** mit Münzen. Jeder erste
+  Etappensieg bringt 8 Münzen, jeder neue Stern 2 und jede neue Truhe 4.
+  Frühere Erfolge zählen mit. Amulette nutzen weiter Sternstaub.
 
 ## Korrektur in V1.23.1
 

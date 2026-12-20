@@ -1,5 +1,27 @@
+
+// Reuse a set's insignia at several scales on the garment and on its inventory tile.
+function insignia(i,x,y,size){
+ if(!i)return '';
+ const {trim,dark}=outfits[i];
+ const path=[
+  '', 'M-10 3Q-11-3-6-3Q-3-12 3-5Q9-6 10 1Q11 5 5 5H-6Z',
+  'M-7 7Q-11-5 8-9Q9 9-7 7L4-5Z',
+  'M-8 6L-10-6L-4-1L0-9L5-1L10-6L8 6Z',
+  'M-9 5L-9-5L10-10L4-3L9-4L2 2L5 2L-4 7Z',
+  'M0-10L9-1L0 10L-9-1Z M0-6L-3 0L0 6L3 0Z',
+  'M-9-5L-2-3L0-10L2-3L9-5L4 0L9 5L2 3L0 10L-2 3L-9 5L-4 0Z',
+  'M1-11Q8-4 5 0L9-3C13 10-7 14-9 3Q-11-1-6-5L-5 0Q1-4 1-11Z',
+  'M4-9A10 10 0 1 0 10 4A8 8 0 0 1 4-9Z',
+  'M0-11L3-4L11-3L5 2L7 10L0 6L-7 10L-5 2L-11-3L-3-4Z'
+ ][i];
+ return `<g transform="translate(${x} ${y}) scale(${size})"><path d="${path}" fill-rule="evenodd" fill="${trim}" stroke="${dark}" stroke-width="1.25"/><circle cx="-2" cy="-2" r="1.5" fill="#fff" opacity=".8"/></g>`
+}
+
 // Portraits and animated sprites share the same illustrated face and outfit.
-function hero(t,pose='card',outfit=0,amulet=null,scope=''){
+function hero(t,pose='card',gear=0,amulet=null,scope=''){
+ const piece=slot=>typeof gear==='number'?gear:wornPiece(gear,slot);
+ const headId=piece('head'),outfit=piece('chest'),armId=piece('arms'),legId=piece('legs'),footId=piece('feet');
+ const arms=outfits[armId],trousers=outfits[legId],feet=outfits[footId];
  const card=pose==='card',id=(t?'theresa':'clara')+scope;
  const {fabric,trim,dark}=outfits[outfit];
  const paint=name=>`url(#${id}-${name})`;
@@ -16,8 +38,10 @@ function hero(t,pose='card',outfit=0,amulet=null,scope=''){
  ${gradient('peach',['#d56b67','#ffebc6','#f4ac81'])}
  ${gradient('element',t?['#a8ffff','#26c3ff','#1d4de5']:['#fff779','#ffad0a','#ff4619'],true)}
  <radialGradient id="${id}-aura"><stop stop-color="#fffad1"/><stop offset="1" stop-color="${t?'#7fffff':'#ffce24'}" stop-opacity="0"/></radialGradient>
- ${gradient('jeans',outfit?[dark,fabric[0],dark]:['#25344a','#516888','#344862','#202b42'])}
- ${gradient('shoe',outfit?[dark,fabric[1],dark]:t?['#65364a','#aa5d73','#703347']:['#a33755','#f0788f','#b0495b'])}
+ ${gradient('knit',['#bf777b','#f4bab2','#ffd2c5','#cb8283'])}
+ ${armId?gradient('sleeve',arms.fabric):''}
+ ${gradient('jeans',legId?[trousers.dark,trousers.fabric[1],trousers.dark]:['#25344a','#516888','#344862','#202b42'])}
+ ${gradient('shoe',footId?[feet.dark,feet.fabric[1],feet.dark]:t?['#65364a','#aa5d73','#703347']:['#a33755','#f0788f','#b0495b'])}
  ${gradient('iris',t?['#321e25','#653327','#a95530']:['#402228','#75402b','#c47a39'],true)}
  <radialGradient id="${id}-blush"><stop stop-color="#f27363"/><stop offset="1" stop-color="#f27363" stop-opacity="0"/></radialGradient>
  </defs>`;
@@ -87,8 +111,12 @@ function hero(t,pose='card',outfit=0,amulet=null,scope=''){
   sides(()=>'<path d="M24-7Q13-13 9-27Q23-27 21-16L28-22Q30-11 24-7Z" fill="#61c84f" stroke="#216248"/><circle cx="21" cy="-12" r="3.5" fill="#ffe171"/>'),
   '<path fill="#ffcf31" stroke="#8c461d" stroke-width="1.4" d="M-17-20L-20-35L-8-28L0-39L8-28L20-35L17-20Q0-25-17-20Z"/><path fill="#ff477b" d="M0-34L5-29L0-24L-5-29Z"/>',
   sides(()=>'<path d="M14-15L30-32L29-21L24-17L29-18L22-8Z" fill="#a2fbff" stroke="#392866"/>')+'<path d="M-21-19L0-11L21-19L0-16Z" fill="#b9f5ff"/><path d="M0-23L5-16L0-9L-5-16Z" fill="#7c4cce" stroke="#a2fbff"/>',
-  sides(()=>'<path d="M7-18L30-29L23-17L29-17L22-9Z" fill="#6fffea" stroke="#542178"/>')+'<path d="M-23-18L0-11L23-18L0-15Z" fill="#fff8af"/><path d="M0-31L8-21L0-10L-8-21Z" fill="#fb81dc" stroke="#fffaac"/><path d="M0-29L0-13L-6-21Z" fill="#73fffd"/>'
- ][outfit];
+  sides(()=>'<path d="M7-18L30-29L23-17L29-17L22-9Z" fill="#6fffea" stroke="#542178"/>')+'<path d="M-23-18L0-11L23-18L0-15Z" fill="#fff8af"/><path d="M0-31L8-21L0-10L-8-21Z" fill="#fb81dc" stroke="#fffaac"/><path d="M0-29L0-13L-6-21Z" fill="#73fffd"/>',
+  sides(()=>'<path d="M22-12L27-31L17-24L12-34L9-20L0-15L0-12Z" stroke="#344981" fill="#bffbff"/><path d="M19-16L25-27L17-21Z" fill="#57bced"/>')+insignia(6,0,-18,.93),
+  '<path d="M-25-20Q0-33 25-20L22-14Q0-23-23-14Z" fill="#ef5628" stroke="#943729"/><path d="M-23-17Q0-28 23-17" stroke="#ffd14c" stroke-width="2.5" fill="none"/>'+insignia(7,0,-24,1.1),
+  sides(()=>'<path d="M4-28L22-38Q29-29 23-15L6-23Z" fill="#603684" stroke="#351746" stroke-width="1.6"/><path d="M11-27L21-34L22-23Z" fill="#ff9ec7"/>')+'<path d="M-23-15Q0-28 23-15" stroke="#bc78d4" fill="none" stroke-width="3"/>'+insignia(8,-16,-18,.8),
+  sides(()=>'<path d="M0-17L15-20L31-30L26-17L29-18L21-8Z" fill="#255585" stroke="#fdd263" stroke-width="2"/><path d="M16-15L26-22" stroke="white" stroke-width="1.6"/>')+insignia(9,0,-21,1.12)
+ ][headId];
 
  const head=mood=>{
   const mouth=mood==='hurt'?'<ellipse cy="12" rx="2.9" ry="3.1" fill="#853948"/>':
@@ -98,31 +126,70 @@ function hero(t,pose='card',outfit=0,amulet=null,scope=''){
  const back=`<path fill="${hair}" stroke="#3c202a" stroke-width="1.2" d="M-25 3C-28-39 24-39 26 1C25 24 40 36 29 53Q25 60 33 ${t?70:52}Q18 ${t?79:62} 3 55Q-11 65-19 53Q-24 57-33 53Q-28 48-31 38C-36 25-26 20-25 3Z"/>
  ${sides(()=>`<path d="M23 10C19 27 37 34 27 48Q26 42 23 38Q25 47 17 51C21 42 15 34 23 10" fill="${lock}"/>
  <path d="M26 17Q35 35 31 43" stroke="#e39451" stroke-width=".8" fill="none"/>`)}`;
- const line=dark||'#893f52',pants=paint('jeans');
+
+ const line=dark||'#893f52',pants=paint('jeans'),seam=arms.dark||'#893f52';
  const thigh=`<path fill="${pants}" stroke="#21213e" stroke-width="1.6" d="M-12 0Q-10-12 11-5Q14 15 10 42Q9 52-1 52T-11 41Z"/>
- <path d="M-8 9L-7 39M-6 28L4 33" stroke="#d4e5ff" fill="none" stroke-width="1.3" opacity=".47"/>`;
+ <path d="M-8 9L-7 39M-6 28L4 33" stroke="#d4e5ff" fill="none" stroke-width="1.3" opacity=".47"/>
+ ${legId?`<path d="${legId%2?'M-10 12L9 18M-10 18L9 24':'M-9 12L0 22L10 12M-9 20L0 30L10 20'}" fill="none" stroke="${trousers.trim}" stroke-width="2.5"/>
+ ${insignia(legId,0,20,.75)}`:''}`;
  const shin=`<path fill="${pants}" stroke="#21213e" stroke-width="1.4" d="M-10 0Q-9-10 9-5Q12 6 8 40H-8Z"/>
- <path d="M-6 7L-5 36M-7 3L6 0" stroke="#bccbe2" stroke-width="1.5" opacity=".65"/>`;
+ <path d="M-6 7L-5 36M-7 3L6 0" stroke="#bccbe2" stroke-width="1.5" opacity=".65"/>
+ ${legId?`<path d="M-9 1Q0-8 9 1L7 ${legId>=6?24:10}L0 ${legId>=6?30:15}L-7 ${legId>=6?24:10}Z" fill="${trousers.fabric[1]}" stroke="${trousers.trim}" stroke-width="1.6"/>`:''}`;
+
+ const bootDetail=[
+  '','<path d="M-11 0L-17-8L-7-5L0 6Z" fill="#fff" stroke="#2d73bb"/>',
+  '<path d="M-9-10Q-20-12-17-20Q-6-20-9-10M5-11Q4-20 13-21Q15-12 5-11" fill="#86d750" stroke="#15493b"/>',
+  '<path d="M-12-12L-14-21L-6-17L-1-23L4-17L11-21L9-12Z" fill="#ffcc47" stroke="#8d4220"/>',
+  '', '<path d="M-11-8L-18-15L-12-19L-6-13M7-10L10-20L15-14Z" fill="#ee7adc" stroke="#543273"/>',
+  '<path d="M-13-13L-12-21L-5-17L0-21L6-17L11-21L11-13L1-10Z" fill="#e6ffff" stroke="#5591db"/>',
+  '<path d="M-10 8L-19-7L-12-5L-13-15L-1 0Z" fill="#ffb02d" stroke="#c44227"/>',
+  '<path d="M7 9Q5 3 10 3Q13-1 16 4Q22 4 22 9Z" fill="#ffbddd"/>',''
+ ][footId];
+ const boot=footId>=2,sole=feet.trim||'#fff0d9';
  const shoe=`<path fill="${paint('shoe')}" stroke="#382039" stroke-width="1.8" d="M-10-7H8Q9 3 18 5Q25 6 24 14L-11 15Z"/>
- <path fill="${trim||'#fff0d9'}" d="M-10-6H9V-1H-10ZM-11 10Q11 12 23 9V15Q6 17-11 15Z"/>
- <path d="M4 3l6-1M8 6l6-1M-6 2l4 4" stroke="#fff9dc" stroke-width="2.2" fill="none"/>`;
+ ${boot?`<path d="M-11 4L-12-15H10L8 0L2 6Z" fill="${paint('shoe')}" stroke="${feet.dark}" stroke-width="1.4"/>
+ <path d="M-12-17H10V-12L0-9L-12-12Z" fill="${sole}"/>
+ ${footId===4||footId===9?`<path d="M-4-7L-21-14L-14-6H-19L-8 2Z" fill="${sole}" stroke="${feet.dark}"/>`:''}
+ ${insignia(footId,-2,-4,.71)}`:`<path d="M-10-6H9V-1H-10Z" fill="${sole}"/>`}
+ ${bootDetail}
+ <path fill="${sole}" d="M-11 10Q11 12 23 9V15Q6 17-11 15Z"/>
+ <path d="M6 3l5-1M10 6l5-1" stroke="#fff9dc" stroke-width="2.2" fill="none"/>`;
  // Local origins are the shoulder and elbow. The cuffs overlap to hide the seam.
- const sleeve=s=>outfit||t?shirt:s<0?paint('berry'):paint('peach');
- const upper=s=>`<path d="M-11 2C-10-14 8-13 11 2L10 28Q10 38 0 38T-10 28Z" fill="${sleeve(s)}" stroke="${line}" stroke-width="1.4"/>
+ const sleeve=s=>armId?paint('sleeve'):t?paint('knit'):s<0?paint('berry'):paint('peach');
+ const upper=s=>`<path d="M-11 2C-10-14 8-13 11 2L10 28Q10 38 0 38T-10 28Z" fill="${sleeve(s)}" stroke="${seam}" stroke-width="1.4"/>
  <path d="M-7 14Q-9-3 2-6Q-5 0-5 9Z" fill="#fff5ce" opacity=".53"/>
- <path d="M-8 24L6 20L0 25L10 23L6 29Z" fill="#522148" opacity=".18"/>`;
+ <path d="M-8 24L6 20L0 25L10 23L6 29Z" fill="#522148" opacity=".18"/>
+ ${armId>=3?`<path d="M-13 6Q-11-17 1-12Q13-13 13 6L0 13Z" fill="${arms.fabric[0]}" stroke="${arms.trim}" stroke-width="1.5"/>`:''}
+ ${armId===4||armId===9?`<path d="M-11 0L-17-12L0-6L17-12L11 0L0 7Z" fill="${arms.fabric[2]}" stroke="${seam}"/>`:''}
+ ${armId===6?'<path d="M-12 5L-9-15L0-9L9-15L12 5L0 12Z" fill="#94e3ff" stroke="#374883"/>':''}
+ ${insignia(armId,0,1,.85)}`;
  const hand=`<path fill="${face}" stroke="#994e40" stroke-width="1.1" d="M-6 25L-7 35Q-5 44 2 42Q8 42 6 34Q11 39 9 32L5 25Z"/>
  <path d="M-3.5 38L-3 41M0 39L.4 41" stroke="#ca7755" stroke-width=".8"/>`;
  const cuff=s=>`<path fill="${sleeve(s)}" d="M-10-3Q0-8 10-3Q12 12 8 27H-8Q-12 16-10-3Z"/>
- <path d="M-10-2Q-12 16-8 27H8Q12 12 10-2" stroke="${line}" stroke-width="1.4" fill="none"/>
- ${outfit?`<path stroke="${trim}" stroke-width="3" d="M-10 12H10M-9 18H9"/>`:t?'<path stroke="#532743" stroke-linecap="butt" stroke-width="3.6" fill="none" d="M-10-2Q0 1 10-2M-10 5Q0 8 10 5M-10 12Q0 15 10 12M-9 19Q0 22 9 19"/>':''}
- <path d="M-9 21Q-1 24 9 21V28Q0 30-9 28Z" stroke="${line}" fill="${trim||(t?'#e7a9a4':'#fff0dc')}"/>
- <path d="M-6 23L-6 26M-3 23L-3 27M0 24V27M3 23V27M6 23V26" stroke="${line}" opacity=".36"/>`;
+ <path d="M-10-2Q-12 16-8 27H8Q12 12 10-2" stroke="${seam}" stroke-width="1.4" fill="none"/>
+ ${armId?`<path stroke="${arms.trim}" stroke-width="3" d="${armId%2?'M-10 12H10M-9 18H9':'M-10 5L9 14M-10 12L9 21'}"/>`:t?'<path stroke="#532743" stroke-linecap="butt" stroke-width="3.6" fill="none" d="M-10-2Q0 1 10-2M-10 5Q0 8 10 5M-10 12Q0 15 10 12M-9 19Q0 22 9 19"/>':''}
+ <path d="M-9 21Q-1 24 9 21V28Q0 30-9 28Z" stroke="${seam}" fill="${arms.trim||(t?'#e7a9a4':'#fff0dc')}"/>
+ <path d="M-6 23L-6 26M-3 23L-3 27M0 24V27M3 23V27M6 23V26" stroke="${seam}" opacity=".36"/>`;
+
+ // Each collection has its own cut, drawn in torso space behind the amulet.
+ const tailoring=[
+  '',
+  '<path d="M92 79L99 97L89 88M128 79L121 97L131 88" fill="#c6fcff"/><path d="M95 121L101 126M125 121L119 126" stroke="#fdffe5" stroke-width="3"/>',
+  '<path d="M86 89Q88 118 105 122Q83 127 86 89M134 89Q132 118 115 122Q137 127 134 89" fill="#a2e65f" stroke="#145247"/><path d="M89 119L131 83" stroke="#714932" stroke-width="5"/>',
+  '<path d="M86 75L102 99L99 82M134 75L118 99L121 82" fill="#fff1d2"/><path d="M94 111V124M126 111V124" stroke="#ffd04c" stroke-dasharray="1 5" stroke-width="3"/>',
+  '<path d="M87 104L102 119L86 112L95 122L86 119L91 126M133 104L118 119L134 112L125 122L134 119L129 126" fill="#87efff"/>',
+  '<path d="M89 108L103 122L94 123ZM131 108L117 122L126 123Z" fill="#fc84da"/><path d="M91 135L82 155L109 144L138 155L127 135L110 149Z" fill="#93fbff" stroke="#6b3f84"/>',
+  '<path d="M84 91L110 105L136 91L131 116L110 129L89 116Z" fill="#93deff" stroke="#e9ffff" stroke-width="3"/><path d="M84 91L110 105L89 116M136 91L110 105L131 116" fill="#478fda"/>',
+  '<path d="M87 73L79 112L91 109L88 122L99 117L110 129L121 117L132 122L129 109L141 112L133 73L110 99Z" fill="#e24f26" stroke="#ffe05e" stroke-width="2"/><path d="M85 101L110 117L135 101" stroke="#ffb434" stroke-width="5" fill="none"/>',
+  '<path d="M88 79L103 98L92 119L86 114ZM132 79L117 98L128 119L134 114Z" fill="#482352" stroke="#eb97d3"/><path d="M91 136L86 151L101 144M129 136L134 151L119 144" fill="#ffaee3"/>',
+  '<path d="M87 88L110 105L133 88L134 112L110 128L86 112Z" fill="#1e3c66" stroke="#ffd85c" stroke-width="2.5"/><path d="M89 98L98 108L89 104L100 117M131 98L122 108L131 104L120 117" fill="#ffdb65"/>'
+ ][outfit];
  const body=`<path fill="${shirt}" stroke="${line}" stroke-width="1.6" d="M87 73L103 67H117L133 73L132 112Q139 136 135 145Q111 151 85 145Q82 135 88 112Z"/>
  ${outfit?`<path fill="${dark}" d="M90 73L103 67L110 103L117 67L130 73L110 116Z"/>
  <path fill="${dark}" stroke="${trim}" stroke-width="2" d="M87 128Q110 135 133 128L134 137Q110 145 86 137Z"/>
  <path d="M92 74L110 108L128 74M86 145L110 154L134 145" fill="none" stroke="${trim}" stroke-width="3"/>
- <path fill="${trim}" d="M110 125L117 135L110 143L103 135Z"/>`:t?`<g fill="none" stroke="#a4515a" opacity=".33" stroke-width=".65">${Array.from({length:11},(_,i)=>`<path d="M${90+i*4} 77q-1 40 0 65"/>`).join('')}</g>
+ <path fill="${trim}" d="M110 125L117 135L110 143L103 135Z"/>
+ ${tailoring}${insignia(outfit,110,amulet===null?113:119,amulet===null?1.06:.71)}`:t?`<g fill="none" stroke="#a4515a" opacity=".33" stroke-width=".65">${Array.from({length:11},(_,i)=>`<path d="M${90+i*4} 77q-1 40 0 65"/>`).join('')}</g>
  <path d="M96 70Q110 94 124 70M86 140Q109 145 134 140" fill="none" stroke="#d18b89" stroke-width="2.6"/>`:
  `<path d="M97 70L110 103 124 70Z" fill="#fff8ed"/><path d="M110 101V146M91 125L100 135M130 125L120 135" fill="none" stroke="#fff1dd" stroke-width="2"/>
  <path d="M100 65Q74 66 86 83L110 104Q94 77 100 65M121 65Q146 65 134 83L110 104Q127 76 121 65" fill="#ffdbc1" stroke="#ca8b78" stroke-width=".8"/>
@@ -143,6 +210,17 @@ function hero(t,pose='card',outfit=0,amulet=null,scope=''){
  <path d="M103 89L90 152L108 169L112 104L125 157L133 161L120 84" fill="${shirt}" opacity=".58"/></g>`:'';
  const necklace=amulet===null?'':`<g transform="translate(-110 -82)">${charm}</g>`;
  const svg=(attrs,art)=>`<svg xmlns="http://www.w3.org/2000/svg" ${attrs}>${defs}<g stroke-linejoin="round" stroke-linecap="round">${art}</g></svg>`;
+
+ // Draw thumbnails from the same shapes as the puppet, with scoped paint IDs.
+ if(wearSlots.includes(pose)){
+  if(pose==='head')return svg(`viewBox="${headId?'-35 -45 70 46':'-31 -26 22 22'}"`,hat||pin);
+  if(pose==='chest')return svg('viewBox="-50 -31 100 126"',cloak+torso);
+  if(pose==='arms')return svg('viewBox="-38 -17 76 80"',sides(s=>`<g transform="translate(12 0) rotate(-13)">${upper(s)}<g transform="translate(0 28)">${cuff(s)}</g></g>`));
+  if(pose==='legs')return svg('viewBox="-37 -12 74 97"',`<path d="M-23-6H23V12H-23Z" fill="${pants}"/>`+
+   sides(()=>`<g transform="translate(11 0) rotate(-5)">${thigh}<g transform="translate(0 41)">${shin}</g></g>`));
+  return svg('viewBox="-25 -26 54 48"',`<g transform="rotate(-12)">${shoe}</g>`)
+ }
+
  if(pose==='atlas'){
   const parts={back,head:head(),blink:head('blink'),hurt:head('hurt'),focus:head('focus'),curl,cloak,torso,necklace,thigh,shin,shoe,
    left:upper(-1),right:upper(1),leftCuff:hand+cuff(-1),rightCuff:hand+cuff(1)};

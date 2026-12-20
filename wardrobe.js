@@ -1,82 +1,121 @@
-// Browse any look without equipping it. Only explicit actions change the save.
+// Browsing changes only the preview. Buying, wearing and upgrading are explicit.
 let fitting,returnTo;
-function outfitIcon(i){
- const {fabric,trim='#fff1da',dark='#a94877'}=outfits[i];
- const cloth=fabric?fabric[1]:choice?'#ebaba1':'#fb9cbb';
- return `<svg viewBox="0 0 90 76" aria-hidden="true">
- <g stroke-linejoin="round" stroke-width="3" stroke="#1b3655">
- <path fill="${dark}" d="M29 12L60 12L75 70L47 63L15 69Z"/>
- <path fill="${cloth}" d="M32 9L17 16L4 43L19 51L25 40L23 62Q45 74 67 62L65 40L71 51L86 43L73 16L58 9Z"/>
- <path fill="${dark}" stroke="${trim}" d="M30 10L45 40L60 10L53 5H37Z"/>
- <path fill="none" stroke="${trim}" d="M9 35L22 42M82 35L68 42M25 51Q45 58 65 51"/>
- <path fill="${trim}" stroke="${dark}" d="M45 42L53 53L45 64L37 53Z"/>
- </g></svg>`
+const slotOrder=['head','chest','arms','amulet','legs','feet'];
+const setLabels=['Klassik','Himmel','Blattgold','Krone','Nacht','Prisma','Frost','Glut','Mond','Sterne'];
+const slotLabel=slot=>slot==='amulet'?'Amulett':slots[slot].label;
+const pieceName=(slot,i)=>slot==='amulet'?amulets[i]?.name||'Leer':slots[slot].items[i];
+const pieceOwned=(slot,i)=>slot==='amulet'?amulets[i].unlocked(campaign.records):ownsPiece(campaign.gear,campaign.records,slot,i);
+function gearIcon(slot,i,scope){
+ if(slot!=='amulet')return hero(choice,slot,i,null,'-'+scope+'-'+slot+'-'+i);
+ const gem=i===null?'<path d="M-17-15Q0 22 17-15M0 4L6 10L0 17L-6 10Z" fill="none" stroke="#a3c6e5" stroke-width="2.5" stroke-dasharray="4 2"/>':amuletArt(i);
+ return `<svg aria-hidden="true" viewBox="-23 -23 46 46">${gem}</svg>`
 }
-function gearButton(slot,item,i){
- const b=document.createElement('button');
- const unlocked=item.unlocked(campaign.records);
- b.className='piece'+(unlocked?'':' locked');
- b.dataset.slot=slot;b.dataset.index=i;
- const icon=slot==='outfit'?outfitIcon(i):`<svg viewBox="-23 -23 46 46" aria-hidden="true">${amuletArt(i)}</svg>`;
- const label=slot==='outfit'?['Klassik','Himmel','Wald','Krone','Nacht','Prisma'][i]:item.name;
- b.innerHTML=icon+'<b>'+label+'</b>'+(unlocked?'':'<span aria-hidden="true">⌑</span>');
- b.setAttribute('aria-label',item.name+(unlocked?'':'. Gesperrt: '+item.hint));
- b.onclick=()=>{fitting={slot,i};renderGear();tone(560)};
- return b
+function drawSlots(){
+ const {gear}=campaign;
+ for(const button of $('#slotList').children){
+  const slot=button.dataset.slot,i=wornPiece(gear,slot);
+  if(button.dataset.item!==String(i)){
+   button.dataset.item=i;
+   button.innerHTML=gearIcon(slot,i,'worn')+slotLabel(slot);
+   button.setAttribute('aria-label',slotLabel(slot)+': '+pieceName(slot,i))
+  }
+  button.setAttribute('aria-pressed',slot===fitting.slot)
+ }
+}
+function selectSlot(slot){
+ const {gear}=campaign;
+ fitting={slot,i:wornPiece(gear,slot)??0};
+ const rack=$('#outfits'),charm=slot==='amulet';
+ rack.classList.toggle('charms',charm);
+ $('#slotTitle').textContent=charm?'Magische Amulette':slotLabel(slot);
+ rack.replaceChildren(...(charm?amulets:outfits).map((item,i)=>{
+  const b=document.createElement('button');
+  b.className='piece';
+  b.innerHTML=gearIcon(slot,i,'rack')+'<b>'+(charm?item.name:setLabels[i])+'</b><span aria-hidden="true"></span>';
+  b.onclick=()=>{fitting.i=i;renderGear();tone(560)};
+  return b
+ }));
+ renderGear()
 }
 function renderGear(message=''){
  const {gear,records}=campaign,{slot,i}=fitting;
  const charm=slot==='amulet',item=(charm?amulets:outfits)[i];
- const unlocked=item.unlocked(records),equipped=gear[slot]===i;
- const outfit=charm?gear.outfit:i,amulet=charm?i:gear.amulet;
+ const unlocked=pieceOwned(slot,i),equipped=wornPiece(gear,slot)===i;
+ const coins=coinBalance(records,gear),price=charm?0:itemPrice(slot,i);
  const dust=dustLeft(records,gear.ranks),rank=charm?gear.ranks[i]:0;
- $('#gearDust').textContent='✦ '+dust+' Sternstaub';
- $('#model').innerHTML=hero(choice,'idle',outfit,amulet,'-preview');
- $('#modelName').textContent=names[choice]+' · '+outfits[outfit].name;
+ $('#gearCoins').textContent=coins;
+ $('#gearCoins').setAttribute('aria-label',coins+' Münzen');
+ $('#gearDust').textContent='✦ '+dust;
+ $('#gearDust').setAttribute('aria-label',dust+' Sternstaub');
+ const preview=charm?gear:{...gear,pieces:{...gear.pieces,[slot]:i}};
+ $('#model').innerHTML=hero(choice,'idle',preview,charm?i:gear.amulet,'-preview');
+ $('#modelName').textContent=names[choice];
  $('#modelTag').textContent=equipped?'Angelegt':'Vorschau';
- for(const button of document.querySelectorAll('.piece')){
-  const index=Number(button.dataset.index),type=button.dataset.slot;
-  button.classList.toggle('worn',gear[type]===index);
-  button.setAttribute('aria-pressed',type===slot&&index===i);
-  if(type==='amulet'&&amulets[index].unlocked(records)){
-   button.dataset.rank=['','I','II','III'][gear.ranks[index]]
-  }
- }
- $('#pieceName').textContent=item.name+(charm?' · Rang '+rank+'/3':'');
- const detail=charm?item.effect(rank)+(rank<3&&unlocked?' → '+item.effect(rank+1):''):'Nur Aussehen · keine Statusänderung';
- $('#pieceInfo').textContent=unlocked?detail:item.hint+(charm?' '+item.effect(1):'');
- const use=$('#wear'),up=$('#enhance');
- use.disabled=!unlocked||(!charm&&equipped);
- use.textContent=!unlocked?'Gesperrt':equipped?(charm?'Ablegen':'Angelegt ✓'):'Anlegen';
+ drawSlots();
+ const tiles=Array.from($('#outfits').children);
+ let owned=0;
+ tiles.forEach((b,j)=>{
+  const have=pieceOwned(slot,j),worn=wornPiece(gear,slot)===j;
+  const cost=have||charm?0:itemPrice(slot,j);
+  owned+=+have;
+  b.classList.toggle('worn',worn);
+  b.classList.toggle('locked',!have&&!cost);
+  b.setAttribute('aria-pressed',i===j);
+  b.setAttribute('aria-label',pieceName(slot,j)+(worn?', angelegt':have?', im Besitz':cost?', '+cost+' Münzen':', gesperrt'));
+  if(charm&&have)b.dataset.rank=['','I','II','III'][gear.ranks[j]];
+  b.lastElementChild.className=cost?'price':'';
+  b.lastElementChild.textContent=cost||''
+ });
+ $('#ownedCount').textContent=owned+' / '+tiles.length+' im Besitz';
+ $('#pieceName').textContent=pieceName(slot,i)+(charm?' · Rang '+rank+'/3':'');
+ const use=$('#wear'),up=$('#enhance'),set=$('#wholeSet');
+ set.hidden=charm||!wearSlots.every(s=>pieceOwned(s,i))||wearSlots.every(s=>wornPiece(gear,s)===i);
  up.hidden=!charm||!unlocked;
  if(!up.hidden){
   const cost=rankCost[rank+1]-rankCost[rank];
   up.disabled=rank===3||dust<cost;
   up.textContent=rank===3?'Max. Rang':'Aufwerten · '+cost+' ✦'
  }
- $('#gearNote').textContent=message||'Jeder neue Stern gibt 1 ✦ Sternstaub. Deine Sterne bleiben erhalten.'
+ const selling=!unlocked&&price>0;
+ use.disabled=selling?coins<price:!unlocked||(!charm&&equipped);
+ use.textContent=selling?'Kaufen · '+price:!unlocked?'Gesperrt':equipped?(charm?'Ablegen':'Angelegt ✓'):'Anlegen';
+ const detail=charm?item.effect(rank):item.name+' · Nur Aussehen';
+ const progress=i===2?totalStars(records)+' / 3 Sterne':i===5?records.filter(r=>r.relay).length+' / 2 Prisma-Siegel':
+  i===6?records.filter(r=>r.chest).length+' / 2 Truhen':'';
+ const hint=selling?item.name+' · '+(coins<price?'Dir fehlen '+(price-coins)+' Münzen.':'Für '+price+' Münzen dauerhaft kaufen.'):item.hint;
+ $('#pieceInfo').textContent=unlocked?detail:hint+(charm?' '+detail:progress?' · '+progress:'');
+ $('#gearNote').textContent=message||(charm?'Jeder neue Stern gibt 1 ✦ Sternstaub. Ein Amulett kann aktiv sein.':
+  'Münzen: +8 je Erstsieg · +2 je neuem Stern · +4 je neuer Truhe')
 }
 function openWardrobe(){
  returnTo=mode;
  if(returnTo==='menu')restoreCampaign();
  show('gear');
- fitting={slot:'outfit',i:campaign.gear.outfit};
- $('#outfits').replaceChildren(...outfits.map((item,i)=>gearButton('outfit',item,i)));
- $('#amulets').replaceChildren(...amulets.map((item,i)=>gearButton('amulet',item,i)));
- renderGear();$('#outfits').children[fitting.i].focus()
+ $('#slotList').replaceChildren(...slotOrder.map(slot=>{
+  const b=document.createElement('button');
+  b.className='slotButton';b.dataset.slot=slot;
+  b.onclick=()=>{selectSlot(slot);tone(460)};
+  return b
+ }));
+ selectSlot('head');$('#slotList').firstElementChild.focus()
 }
-function applyGear(upgrade){
+function applyGear(action){
  const {slot,i}=fitting;
- const changed=upgrade?slot==='amulet'&&upgradeAmulet(i):equipItem(slot,i);
+ const purchasing=action==='wear'&&!pieceOwned(slot,i);
+ const changed=purchasing?buyPiece(slot,i):action==='upgrade'?slot==='amulet'&&upgradeAmulet(i):
+  equipItem(action==='set'?'outfit':slot,i);
  if(!changed)return;
  const status=saveGear();
- setLook(choice,campaign.gear);renderGear(status);tone(550,.2,upgrade?1440:890);
- if(document.activeElement?.disabled||document.activeElement===document.body){
-  $(slot==='amulet'?'#amulets':'#outfits').children[i].focus()
+ setLook(choice,campaign.gear);
+ renderGear((purchasing?'Gekauft! Jetzt anlegen. · ':'')+status);
+ tone(550,.2,action==='wear'?890:1440);
+ if(document.activeElement?.disabled||document.activeElement?.hidden||document.activeElement===document.body){
+  $('#outfits').children[i].focus()
  }
 }
-$('#wear').onclick=()=>applyGear(false);
-$('#enhance').onclick=()=>applyGear(true);
+$('#wear').onclick=()=>applyGear('wear');
+$('#wholeSet').onclick=()=>applyGear('set');
+$('#enhance').onclick=()=>applyGear('upgrade');
 $('#equipment').onclick=$('#mapGear').onclick=openWardrobe;
 $('#closeGear').onclick=()=>{
  if(returnTo==='map')openMap(mapPage);else show('menu');
@@ -88,15 +127,23 @@ addEventListener('keydown',e=>{
  const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1}[e.code];
  if(!step)return;
  e.preventDefault();
- const pieces=[...document.querySelectorAll('.piece')];
+ const tabs=[...$('#slotList').children],pieces=[...$('#outfits').children];
  const actions=[...document.querySelectorAll('#gearActions button:not(:disabled):not([hidden])')];
- const active=document.activeElement,selected=$('.piece[aria-pressed=true]');
- const group=pieces.includes(active)?pieces:actions;
- if(active===$('#closeGear')){selected.focus();return}
- if(e.code==='ArrowUp'||e.code==='ArrowDown'){
-  if(group===actions){selected.focus();return}
-  (step>0&&actions.length?actions[0]:$('#closeGear')).focus();return
- }
- const next=group[(group.indexOf(active)+step+group.length)%group.length];
- if(next){next.focus();if(next.dataset.slot)next.click()}
+ const active=document.activeElement,vertical=e.code==='ArrowUp'||e.code==='ArrowDown';
+ const tab=tabs.indexOf(active),index=pieces.indexOf(active),selected=pieces[fitting.i];
+ let next;
+ if(tab>=0){
+  if(vertical)next=tabs[(tab+step+tabs.length)%tabs.length];
+  else if(step>0)next=selected;
+  else next=$('#closeGear')
+ }else if(index>=0){
+  const cols=pieces.length===3?3:5;
+  if(vertical)next=pieces[index+step*cols]||(step>0?actions[0]:null);
+  else if(step>0||index%cols!==0)next=pieces[index+step]
+ }else if(actions.includes(active)){
+  next=actions[actions.indexOf(active)+step]||selected
+ }else next=selected;
+ if(!next)next=tabs[slotOrder.indexOf(fitting.slot)];
+ next.focus();
+ if(tabs.includes(next)||pieces.includes(next))next.click()
 })

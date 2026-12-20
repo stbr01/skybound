@@ -223,6 +223,74 @@ test('Impact effects decay, respect reduced motion and leave collisions and came
  reducedMotion.matches=true;impact(100,300,5,'#fff');assert.equal(tremor,0);
  assert.equal(ripples.length,0);assert.deepEqual([p.x,p.y,cam,camY],before)
 `));
+
+test('Fifty individual items, independent starter slots, legacy presets and hero saves',()=>game()(`
+ assert.equal(wearSlots.length,5);assert.equal(outfits.length,10);
+ assert.equal(new Set(wearSlots.flatMap(s=>slots[s].items)).size,50);
+ localStorage.setItem(saveKey(0)+'.starter','1');
+ continueGame();assert.ok(wearSlots.every(slot=>wornPiece(campaign.gear,slot)===1));
+ assert.ok(equipItem('chest',0));assert.ok(equipItem('feet',0));
+ assert.ok(!equipItem('head',2));assert.ok(!equipItem('legs',7));
+ saveGear();assert.equal(loadProgress(0),null);
+ select(1);continueGame();assert.deepEqual(campaign.gear,defaultGear());
+ select(0);continueGame();assert.deepEqual(wearSlots.map(s=>wornPiece(campaign.gear,s)),[1,0,1,1,0]);
+ assert.equal(sprites[0].key,'1,0,1,1,0:null');
+ finishRun();restoreCampaign();assert.equal(wornPiece(campaign.gear,'feet'),0);
+ assert.ok(equipItem('outfit',1));assert.deepEqual(campaign.gear,defaultGear(1))
+`));
+test('Coins accrue once per clear, star and chest; buying is separate from equipping and dust',()=>game()(`
+ const balance=()=>coinBalance(campaign.records,campaign.gear);
+ assert.equal(balance(),0);assert.ok(!buyPiece('head',7));
+ run.stars=1;assert.match(finishRun(),/\\+10 Münzen/);
+ assert.equal(balance(),10);assert.ok(!buyPiece('head',8));
+ assert.ok(buyPiece('head',7));assert.equal(balance(),2);
+ assert.equal(wornPiece(campaign.gear,'head'),0);assert.ok(!buyPiece('head',7));
+ assert.ok(!equipItem('feet',7));assert.ok(equipItem('head',7));
+ saveGear();restoreCampaign();assert.equal(wornPiece(campaign.gear,'head'),7);
+ enterStage(stages[0]);assert.doesNotMatch(finishRun(),/Münzen/);
+ assert.equal(balance(),2);
+ run.stars=7;run.chest=true;p.maxMp+=10;finishRun();assert.equal(balance(),10);
+ assert.ok(buyPiece('legs',7));assert.equal(balance(),0);
+ assert.equal(dustLeft(campaign.records,campaign.gear.ranks),3);
+ assert.ok(upgradeAmulet(0));assert.equal(balance(),0);
+ assert.ok(!buyPiece('arms',1));assert.ok(!buyPiece('bad',7));assert.ok(!buyPiece('head',7.1))
+`));
+test('Invalid and duplicate purchases cannot unlock unearned pieces',()=>game()(`
+ const records=[{stars:0,chest:false}];
+ const raw={outfit:9,pieces:{arms:9,head:7,legs:8,feet:1},bought:['head:7','head:7','arms:9','legs:-1','bad']};
+ const valid=readGear(raw,records);
+ assert.deepEqual(valid.bought,['head:7']);assert.equal(coinBalance(records,valid),0);
+ assert.equal(valid.outfit,0);assert.deepEqual(valid.pieces,{head:7,feet:1});
+ raw.bought.push('legs:8');
+ assert.deepEqual(readGear(raw,records).pieces,{feet:1});
+ assert.deepEqual(readGear({outfit:8,bought:'head:8',pieces:{head:'8'}},records),defaultGear())
+`));
+test('All sets are attainable and every slot changes the gameplay sheet independently',()=>game()(`
+ for(const s of stages){
+  enterStage(s);run.relay=!!s.relay;run.stars=7;run.chest=true;p.maxMp+=10;finishRun()
+ }
+ const gear=campaign.gear;
+ for(const slot of wearSlots){
+  assert.equal(slots[slot].items.length,10);
+  const variants=new Set();
+  for(let i=0;i<10;i++){
+   if(itemPrice(slot,i))assert.ok(buyPiece(slot,i));
+   assert.ok(equipItem(slot,i));
+   const {source,cells}=hero(0,'atlas',gear);
+   assert.doesNotMatch(source,/undefined|NaN/);
+   assert.equal(!!cells.cloak,slot==='chest'&&i>0);
+   variants.add(source);
+   assert.ok(equipItem(slot,0))
+  }
+  assert.equal(variants.size,10)
+ }
+ assert.equal(coinBalance(campaign.records,gear),63);
+ assert.ok(equipItem('outfit',8));assert.ok(equipItem('chest',6));
+ assert.ok(equipItem('amulet',2));saveGear();restoreCampaign();
+ assert.equal(wornPiece(campaign.gear,'chest'),6);
+ assert.equal(wornPiece(campaign.gear,'feet'),8);assert.equal(campaign.gear.amulet,2);
+ assert.equal(coinBalance(campaign.records,campaign.gear),63)
+`));
 test('Starter outfits are separate per heroine and never create a checkpoint',()=>game()(`
  assert.ok(!equipItem('outfit',2));assert.ok(!equipItem('amulet',0));
  assert.ok(!upgradeAmulet(0));assert.ok(equipItem('outfit',1));saveGear();

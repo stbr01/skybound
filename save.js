@@ -3,13 +3,16 @@ const saveKey=i=>'skybound.v1.'+names[i];
 let campaign,run;
 // A free starter outfit can be selected before the first checkpoint exists.
 function starterGear(i){
- try{return readGear({outfit:Number(localStorage.getItem(saveKey(i)+'.starter'))},[])}
+ try{
+  const raw=JSON.parse(localStorage.getItem(saveKey(i)+'.starter'));
+  return readGear(typeof raw==='number'?{outfit:raw}:raw,[])
+ }
  catch{return defaultGear()}
 }
 function saveGear(){
  if(campaign.cleared)return saveProgress();
  try{
-  localStorage.setItem(saveKey(choice)+'.starter',String(campaign.gear.outfit));
+  localStorage.setItem(saveKey(choice)+'.starter',JSON.stringify(campaign.gear));
   return 'Gespeichert ✓'
  }catch{return 'Speichern nicht möglich'}
 }

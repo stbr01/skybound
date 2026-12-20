@@ -11,8 +11,53 @@ const outfits=[
  {name:'Nachtflug',hint:'Besiege die Sturmeule in Etappe 8.',unlocked:r=>r.length>=8,
   fabric:['#28266e','#785aca','#ab99ff','#352979'],trim:'#80fbff',dark:'#272052'},
  {name:'Prisma',hint:'Hol beide Prisma-Siegel in Etappe 9 und 10.',unlocked:r=>!!(r[8]?.relay&&r[9]?.relay),
-  fabric:['#02688c','#18cabb','#fbecff','#af50cc'],trim:'#fff8af',dark:'#502485'}
+  fabric:['#02688c','#18cabb','#fbecff','#af50cc'],trim:'#fff8af',dark:'#502485'},
+ {name:'Frostlicht',hint:'Öffne 2 Truhen und erreiche jeweils das Tor.',unlocked:r=>r.filter(x=>x.chest).length>=2,
+  fabric:['#346bc2','#89e9ff','#f2ffff','#758be8'],trim:'#eeffff',dark:'#374883'},
+ {name:'Sonnenglut',prices:{head:8,chest:14,arms:9,legs:10,feet:9},unlocked:()=>false,
+  fabric:['#be392d','#ff813d','#ffcd57','#e7452f'],trim:'#fff087',dark:'#802139'},
+ {name:'Mondkatze',prices:{head:14,chest:22,arms:18,legs:16,feet:15},unlocked:()=>false,
+  fabric:['#3e2e65','#9959bb','#ef89ce','#603c96'],trim:'#ffbadf',dark:'#331d55'},
+ {name:'Sternwacht',hint:'Besiege den Prismagolem in Etappe 11.',unlocked:r=>r.length>=11,
+  fabric:['#153d70','#386493','#67a8c8','#29538e'],trim:'#ffdb65',dark:'#162149'}
 ];
+
+// Slots and set numbers are persistent save identifiers. Append new sets only.
+const slots={
+ head:{label:'Kopf',items:['Glücksspange','Wolkenmütze','Blattkranz','Rubinkrone','Nachtflügel','Prismadiadem','Eiskristalle','Sonnenreif','Katzenohren','Sternenkrone']},
+ chest:{label:'Brust',items:['Lieblingspulli','Windjacke','Waldwams','Königsmantel','Nachtrobe','Prismakleid','Frostpanzer','Sonnenponcho','Mondweste','Sternenrüstung']},
+ arms:{label:'Arme',items:['Kuschelärmel','Wolkenärmel','Rankenwickel','Rubinmanschetten','Schwingen','Prismaärmel','Eisstulpen','Glutwickel','Samtpfoten','Sternengarde']},
+ legs:{label:'Beine',items:['Jeans','Pilotenhose','Waldläuferhose','Hofhose','Nachtseide','Prismaseide','Eisgamaschen','Gluthose','Samthose','Sternenschienen']},
+ feet:{label:'Füße',items:['Sneaker','Wolkenläufer','Moosstiefel','Rubinstiefel','Flügelschuhe','Prismastiefel','Eisläufer','Funkenstiefel','Katzenpfoten','Sternentritte']}
+};
+const wearSlots=Object.keys(slots);
+// Only first clears and unique collectibles pay out. Amulets keep their own budget.
+function coinTotal(records){
+ return records.length*8+totalStars(records)*2+records.filter(r=>r.chest).length*4
+}
+function itemPrice(slot,i){return outfits[i]?.prices?.[slot]||0}
+function coinBalance(records,gear){
+ return coinTotal(records)-(gear.bought||[]).reduce((sum,key)=>{
+  const [slot,i]=key.split(':');
+  return sum+itemPrice(slot,i)
+ },0)
+}
+function ownsPiece(gear,records,slot,i){
+ return wearSlots.includes(slot)&&Number.isInteger(i)&&!!outfits[i]&&
+  (outfits[i].unlocked(records)||!!gear.bought?.includes(slot+':'+i))
+}
+function wornPiece(gear,slot){
+ return slot==='amulet'?gear.amulet:gear.pieces?.[slot]??gear.outfit
+}
+function buyPiece(slot,i){
+ const {records,gear}=campaign;
+ if(!wearSlots.includes(slot)||!Number.isInteger(i)||ownsPiece(gear,records,slot,i))return false;
+ const price=itemPrice(slot,i);
+ if(!price||price>coinBalance(records,gear))return false;
+ (gear.bought??=[]).push(slot+':'+i);
+ return true
+}
+
 const amulets=[
  {name:'Windfeder',color:'#69efbd',hint:'Schließe Etappe 1 ab.',unlocked:r=>r.length>=1,
   effect:rank=>'+'+rank*5+' % Lauftempo'},
@@ -31,7 +76,20 @@ function readGear(raw,records){
  const gear=defaultGear();
  if(!raw)return gear;
  const {outfit,amulet,ranks}=raw;
- if(Number.isInteger(outfit)&&outfits[outfit]?.unlocked(records))gear.outfit=outfit;
+ // Reconstruct purchases from known IDs only; never trust a stored balance.
+ if(Array.isArray(raw.bought)){
+  const bought=[];
+  for(const slot of wearSlots)for(const i of outfits.keys()){
+   const key=slot+':'+i;
+   if(itemPrice(slot,i)&&raw.bought.includes(key))bought.push(key)
+  }
+  if(bought.length&&coinBalance(records,{bought})>=0)gear.bought=bought
+ }
+ if(wearSlots.every(slot=>ownsPiece(gear,records,slot,outfit)))gear.outfit=outfit;
+ for(const slot of wearSlots){
+  const i=raw.pieces?.[slot];
+  if(i!==gear.outfit&&ownsPiece(gear,records,slot,i))(gear.pieces??={})[slot]=i
+ }
  if(Number.isInteger(amulet)&&amulets[amulet]?.unlocked(records))gear.amulet=amulet;
  if(Array.isArray(ranks)&&ranks.length===amulets.length&&
     ranks.every((rank,i)=>Number.isInteger(rank)&&rank>=1&&rank<=3&&(rank===1||amulets[i].unlocked(records)))&&
@@ -41,8 +99,11 @@ function readGear(raw,records){
 function equipItem(slot,index){
  const {gear,records}=campaign;
  if(!Number.isInteger(index))return false;
- if(slot==='outfit'&&outfits[index]?.unlocked(records))gear.outfit=index;
- else if(slot==='amulet'&&amulets[index]?.unlocked(records))gear.amulet=gear.amulet===index?null:index;
+ if(slot==='outfit'&&wearSlots.every(s=>ownsPiece(gear,records,s,index))){
+  gear.outfit=index;delete gear.pieces
+ }else if(ownsPiece(gear,records,slot,index)){
+  (gear.pieces??={})[slot]=index
+ }else if(slot==='amulet'&&amulets[index]?.unlocked(records))gear.amulet=gear.amulet===index?null:index;
  else return false;
  return true
 }

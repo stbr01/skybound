@@ -64,49 +64,67 @@ nav button[aria-pressed=false],nav button:disabled{background:#d5e0e6;color:#425
 #launch #map,#launch #new{padding-inline:12px}
 #menu:has(#new:not([hidden])) #start{font-size:22px;padding-inline:16px}
 #wardrobe:not([hidden])~nav{display:none}
-#wardrobe{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--atlas));width:980px;padding:18px 24px;border:5px solid #142b4c;border-radius:36px;background:linear-gradient(135deg,#133559,#25466a);color:white;box-shadow:0 10px #0e223c}
-#gearHead,#gearDetail,#gearActions{display:flex;align-items:center;justify-content:space-between;gap:12px}
-#gearHead{margin-bottom:14px}#gearHead strong{font-size:38px;letter-spacing:-1px}
-#gearDust{color:#ffdc45;border-radius:24px;padding:6px 18px;background:#102947}
+#wardrobe{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--atlas));width:994px;padding:13px 18px 10px;border:5px solid #142b4c;border-radius:32px;background:linear-gradient(135deg,#203f74,#193554 75%);color:white;box-shadow:0 10px #0e223c,inset 0 2px #628ab1}
+#gearHead,#rackHead,#gearDetail,#gearActions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#gearHead{margin-bottom:13px}#gearHead strong{margin-right:auto;font-size:33px;letter-spacing:-1px}
+#gearCoins,#gearDust{display:flex;align-items:center;gap:7px;border-radius:22px;padding:5px 13px;background:#0e2442;color:#ffdc60;font-size:18px}
+#gearCoins:before,.price:before{content:'';display:inline-block;width:1em;height:1em;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff5b4,#ffc22b 64%);border:2px solid #ffe480;box-shadow:inset 0 0 0 2px #e58b16,0 2px #ac5824;box-sizing:border-box}
+#gearDust{color:#8cecff}
 #back,#closeGear,#gearActions button{color:#163453}
-#closeGear,#gearActions button{font-size:18px;padding:8px 14px 11px;border-radius:18px;white-space:nowrap}
-#fittingRoom{display:grid;grid-template-columns:256px 1fr;gap:22px}
-#displayStand{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:11px 0;border-radius:23px;border:3px solid #75b9d1;background:radial-gradient(ellipse at 50% 93%,#fffaca 0 15%,transparent 16%) center bottom/100% 30% no-repeat,radial-gradient(ellipse at center,#a5f2eb,#5398d0 75%,#3b67b0)}
-#modelTag,#modelName{background:#112f4de0;color:#fff4af;padding:4px 13px;border-radius:20px;font-size:17px}
-#model{height:310px;display:grid;place-items:center}
-#model svg{height:310px;width:255px;filter:drop-shadow(0 6px 5px #16345366)}
-#rack h2{margin:0 0 7px;font-size:21px}#rack h2 small{font-size:15px;color:#a1f7ee;margin-left:12px}
-#outfits,#amulets{display:grid;gap:11px;margin:0 0 13px;grid-template-columns:repeat(6,1fr)}
-#amulets{grid-template-columns:repeat(3,1fr)}
-.piece{position:relative;display:grid;place-items:center;background:#fffaec;color:#173658;border-radius:17px;border:4px solid transparent;padding:4px;font-size:17px;box-shadow:0 4px #0e223c}
-.piece svg{width:72px;height:60px}.piece.locked{background:#c9dbe5}.piece.locked svg{filter:saturate(.6)}
-.piece.locked span{position:absolute;right:6px;top:11px;border-radius:3px;background:#294665;font-size:0;width:13px;height:11px}
+#closeGear,#gearActions button{font-size:18px;padding:7px 14px 10px;border-radius:17px;white-space:nowrap;letter-spacing:0;border-width:2px}
+#closeGear{margin-left:10px}
+#fittingRoom{display:grid;grid-template-columns:366px 1fr;gap:18px}
+#displayStand{position:relative;display:grid;place-items:center;isolation:isolate;border-radius:24px;overflow:hidden;border:3px solid #75b9d1;background:radial-gradient(ellipse at 50% 46%,#d1fff1,#6bcfe0 42%,#327bbf 77%,#23437a)}
+#displayStand:before,#displayStand:after{content:'';position:absolute;z-index:-1}
+#displayStand:before{inset:0;background:radial-gradient(circle at 23px 15px,#fff9 1.6px,transparent 2.4px) 0 0/61px 71px,radial-gradient(circle at 18px 22px,#fff6 1.2px,transparent 2px) 0 0/39px 47px,repeating-conic-gradient(from 7deg at 50% 45%,#fff1 0deg 10deg,transparent 10deg 25deg)}
+#displayStand:after{bottom:42px;width:172px;height:24px;border:3px solid #ffebac;background:radial-gradient(ellipse,#538bc2,#9dffff);box-shadow:0 7px #4d84af,0 10px #193957aa,0 0 18px #eeffdc;border-radius:50%}
+#modelTag,#modelName{position:absolute;color:#fff4af;padding:3px 14px;border-radius:20px;font-size:16px;background:#112f4de0}
+#modelTag{bottom:8px}#modelName{top:8px;color:white;font-size:19px}
+#model{display:grid;place-items:center;position:absolute;inset:45px 0 30px;pointer-events:none}
+#model svg{height:100%;width:100%;position:absolute;filter:drop-shadow(0 5px 3px #16345350)}
+#slotList{display:grid;grid-template:repeat(3,1fr)/repeat(2,80px);grid-auto-flow:column;justify-content:space-between;position:relative;gap:13px;width:100%;padding:0 11px}
+.slotButton,.piece{position:relative;display:grid;place-items:center;border:3px solid transparent;border-radius:16px;font-size:16px;box-shadow:0 4px #0e223c}
+.slotButton{background:linear-gradient(#2c5687,#142c53);border-color:#a1e2f5;color:#e3fcff;height:88px;padding:4px 0 5px}
+.slotButton svg{width:63px;height:50px;filter:drop-shadow(0 2px 1px #041e4c99)}
+.slotButton[aria-pressed=true]{border-color:#ffe479;box-shadow:0 0 0 3px #ab5319,0 5px #143758;background:linear-gradient(#456d99,#253156);color:#ffe479}
+#rack{display:grid;grid-template-rows:33px 218px 119px;gap:13px;min-width:0}
+#rackHead h2{margin:0;font-size:24px}#ownedCount{font-size:16px;color:#a1f7ee}
+#outfits{display:grid;gap:11px;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr)}
+.piece{background:linear-gradient(#fffdf0,#ffefc6);color:#173658;padding:4px 0;font-size:15px;min-width:0;line-height:1.15}
+.piece svg{width:76px;height:65px;filter:drop-shadow(0 2px 1px #43305b44)}.piece.locked{background:linear-gradient(#e0eaf4,#afc3df)}.piece.locked svg{filter:saturate(.6)}
+.piece.locked span{position:absolute;right:5px;top:11px;border-radius:3px;background:#294665;width:13px;height:11px}
 .piece.locked span:before{content:'';position:absolute;left:2px;top:-7px;border:2px solid #294665;border-radius:7px 7px 0 0;width:5px;height:7px}
-.piece[aria-pressed=true]{border-color:#ffce33;background:#fff2ad}
-.piece.worn:after{content:'✓';position:absolute;left:4px;top:4px;color:#fff;background:#137a6e;width:23px;height:23px;line-height:23px;border-radius:50%}
+.piece .price{position:absolute;right:0;top:0;display:flex;align-items:center;gap:3px;background:#142e50;color:#fff4b0;padding:3px 5px;border-radius:12px;font-size:14px}
+.piece[aria-pressed=true]{border-color:#ffbf1e;background:linear-gradient(#fffac4,#ffd66c);box-shadow:0 0 0 2px #fff3ae,0 6px #9a522a}
+.piece.worn:after{content:'✓';position:absolute;left:1px;top:1px;color:#fff;background:#137a6e;width:23px;height:23px;line-height:23px;border-radius:50%}
 .piece[data-rank]:before{content:attr(data-rank);position:absolute;top:4px;right:7px;font-size:16px;color:#285789}
-#gearDetail{padding:10px 13px 15px;border-radius:19px;background:#102947;min-height:91px}
-#pieceName{display:block;color:#ffdf63;font-size:20px}
-#pieceInfo{display:block;font-size:16px;font-weight:700;line-height:1.25}
-#gearActions{gap:6px}
-#gearActions #enhance{background:linear-gradient(#acf9ff,#48def0);box-shadow:inset 0 4px white,inset 0 -6px #19a3c6,0 5px #163453}
-#gearActions button:disabled{filter:grayscale(.7);opacity:.75;cursor:default}
-#gearNote{font-size:16px;text-align:center;color:#c1efff;line-height:24px;margin-top:11px}
+#outfits.charms{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr}
+.charms .piece{font-size:20px;align-content:center;gap:14px}.charms .piece svg{width:112px;height:100px}
+#gearDetail{padding:10px 15px 14px;border-radius:19px;background:#102947;line-height:1.25}
+#pieceName{display:block;color:#ffdf63;font-size:21px;margin-bottom:4px}
+#pieceInfo{display:block;font-size:16px;font-weight:700;color:#d4ecfa}
+#gearActions{gap:6px;flex-direction:column;flex-shrink:0}
+#gearActions button{width:100%;min-width:150px}
+#gearActions #enhance,#gearActions #wholeSet{background:linear-gradient(#acf9ff,#48def0);box-shadow:inset 0 3px white,inset 0 -4px #19a3c6}
+#gearActions button:disabled{filter:grayscale(.7);opacity:.8;cursor:default}
+#gearNote{font-size:16px;text-align:center;color:#c1efff;line-height:24px;margin-top:8px}
 #wardrobe button:focus-visible{outline-offset:2px;outline-width:3px}
 @media(orientation:portrait){
  #launch #map,#launch #equipment,#launch #new{font-size:22px;padding-inline:12px}
  #mapHead strong{font-size:30px}#mapHead #back,#mapHead #mapGear{font-size:18px;padding-inline:12px}
- #wardrobe{width:535px;padding:18px}
- #gearHead{gap:5px}#gearHead strong{font-size:30px}#gearDust{font-size:19px;padding-inline:11px}
- #fittingRoom{grid-template-columns:1fr;gap:12px}
- #displayStand{position:relative;padding:0;justify-content:center;height:294px}
- #model,#model svg{height:280px}#modelTag,#modelName{position:absolute;left:10px;top:12px;font-size:18px}
- #modelName{bottom:10px;top:auto;left:auto;right:10px;max-width:145px;text-align:center}
- #outfits,#amulets{gap:7px}.piece{font-size:15px;padding:6px 1px}.piece svg{width:60px;height:65px}
- #amulets .piece{font-size:19px}#rack h2{font-size:24px}
- #gearDetail{flex-direction:column;text-align:center;gap:10px;min-height:147px;justify-content:center}
- #pieceName{font-size:23px}#pieceInfo,#gearNote{font-size:19px}
- #gearActions button{font-size:23px}#gearNote{line-height:23px}
+ #wardrobe{width:548px;padding:16px}
+ #gearHead{gap:6px;flex-wrap:wrap}#gearHead strong{font-size:30px}
+ #gearCoins,#gearDust{font-size:20px;padding:6px 12px}
+ #closeGear{font-size:21px;margin-left:2px}
+ #fittingRoom{grid-template-columns:1fr;gap:15px}
+ #displayStand{height:365px}#slotList{grid-template-columns:repeat(2,104px);padding:0 17px}
+ .slotButton{height:94px;font-size:19px}.slotButton svg{width:74px;height:58px}
+ #rack{grid-template-rows:36px 228px 150px}
+ .piece{font-size:15px}.piece svg{width:73px;height:68px}
+ #gearDetail{flex-direction:column;text-align:center;gap:7px;justify-content:center}
+ #gearActions{flex-direction:row;gap:10px}#gearActions button{font-size:22px;width:auto}
+ #pieceName{font-size:23px}#pieceInfo,#gearNote,#ownedCount{font-size:18px}
+ #gearNote{line-height:22px;min-height:44px}
 }
 #goals,#mapGoals{color:#291b58;background:#e6ccff;border-radius:20px;padding:10px 14px;border:3px solid #163453;font-size:19px}
 #launch #goals{padding-block:5px;line-height:1.04}
@@ -210,7 +228,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center;z-index:5;backgr
 <div class="ribbon">WÄHLE DEINE HELDIN</div><div id="cards"></div>
 <div id="launch"><button class="gold" id="start"><i class="play"></i><span id="startLabel">Abenteuer starten</span></button><button id="map">Weltkarte</button><button id="equipment">Ausrüstung</button><button id="goals" title="Ziele, Erfolge und Schwierigkeit">Ziele<small id="menuDifficulty"></small></button><button id="new" hidden>Neues Spiel</button></div>
 <div class="guide"><span><kbd>←</kbd><kbd>→</kbd> Laufen</span><span><kbd>↑</kbd> Halten: höher springen</span><span><kbd>Strg rechts</kbd> <b class="spell"></b></span></div><div class="mobileHint">Magie ab Stufe 2</div></main>
-<small id="version">V1.23.1</small>
+<small id="version">V1.24.0</small>
 <div id="pad" hidden><div>
 <button data-code="ArrowLeft" aria-label="Nach links"><svg viewBox="0 0 32 32"><path d="M2 16L17 2v9h13v10H17v9Z"/></svg></button>
 <button data-code="ArrowRight" aria-label="Nach rechts"><svg viewBox="0 0 32 32"><path d="M30 16L15 2v9H2v10h13v9Z"/></svg></button></div><div>
@@ -224,14 +242,28 @@ noscript{position:fixed;inset:0;display:grid;place-items:center;z-index:5;backgr
 <footer><span>Gesamtbestzeit · Gegner &nbsp; ✧ Ohne Treffer &nbsp; ◆ Truhe (+10 MP)</span><button id="mapGoals">Ziele &amp; Erfolge</button><button id="chapter"></button></footer>
 </section>
 <section id="wardrobe" aria-label="Ausrüstung" hidden>
- <div id="gearHead"><strong>Ausrüstung</strong><span id="gearDust"></span><button class="gold" id="closeGear">← Zurück</button></div>
+ <div id="gearHead">
+  <strong>Ausrüstung</strong>
+  <span id="gearCoins" title="Münzen"></span><span id="gearDust" title="Sternstaub"></span>
+  <button class="gold" id="closeGear">← Zurück</button>
+ </div>
  <div id="fittingRoom">
-  <div id="displayStand"><span id="modelTag"></span><div id="model"></div><strong id="modelName"></strong></div>
+  <div id="displayStand">
+   <strong id="modelName"></strong>
+   <div id="model"></div>
+   <div id="slotList" role="group" aria-label="Ausrüstungsplätze"></div>
+   <span id="modelTag"></span>
+  </div>
   <div id="rack">
-   <h2>Outfits</h2><div id="outfits"></div>
-   <h2>Magische Amulette <small>1 Platz</small></h2><div id="amulets"></div>
-   <div id="gearDetail"><div aria-live="polite"><strong id="pieceName"></strong><span id="pieceInfo"></span></div>
-    <div id="gearActions"><button id="wear" class="gold"></button><button id="enhance" class="gold" hidden></button></div>
+   <div id="rackHead"><h2 id="slotTitle"></h2><span id="ownedCount"></span></div>
+   <div id="outfits" role="group" aria-labelledby="slotTitle"></div>
+   <div id="gearDetail">
+    <div aria-live="polite"><strong id="pieceName"></strong><span id="pieceInfo"></span></div>
+    <div id="gearActions">
+     <button id="wear" class="gold"></button>
+     <button id="wholeSet" class="gold" hidden>Set anlegen</button>
+     <button id="enhance" class="gold" hidden></button>
+    </div>
    </div>
   </div>
  </div>

@@ -104,16 +104,17 @@ function finishRun(){
  const best=time>0?Math.min(old?.best||Infinity,time):old?.best||0;
  const priorTime=old?.times?.[run.difficulty];
  const improved=priorTime&&time>0&&time<priorTime-1e-8;
- const before=achievements(campaign.records);
+ const before=achievements(campaign.records),coinsBefore=coinTotal(campaign.records);
  const rewards=[...outfits,...amulets].filter(item=>!item.unlocked(campaign.records));
  campaign.records[index]={...recordGoals(old),stars,chest,credited,best,relay:run.relay,clean:!!old?.clean||hits===0,kills:Math.max(kills,old?.kills||0)};
  campaign.legacy=run.legacy;
  campaign.cleared=Math.max(campaign.cleared,index+1);
+ const coins=coinTotal(campaign.records)-coinsBefore;
  const unlocked=rewards.filter(item=>item.unlocked(campaign.records)).map(item=>item.name);
  const earned=achievements(campaign.records).filter((a,i)=>a.done&&!before[i].done);
  return [`★ ${starCount(stars)}/3`,`${kills}/${stage.enemies.length} Gegner`,raceTime(time),
   challengeResult(),improved&&'Neue Bestzeit!',hits===0&&'Makellos!',run.relay&&'◈ Prisma-Siegel',saveProgress(),saveGhost(),
-  unlocked.length&&'Neu: '+unlocked.join(', '),
+  coins&&'+'+coins+' Münzen',unlocked.length&&'Neu: '+unlocked.join(', '),
   earned.length&&(earned.length===1?'Erfolg: '+earned[0].name:earned.length+' neue Erfolge!')
  ].filter(Boolean).join(' · ')
 }

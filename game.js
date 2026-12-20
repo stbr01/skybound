@@ -5,12 +5,13 @@ const cards=names.map((name,i)=>{
  $('#cards').append(btn);return btn
 });
 const sprites=[];
-function setLook(i,{outfit,amulet}){
- const key=outfit+':'+amulet;
+function setLook(i,gear){
+ const {amulet}=gear,parts=wearSlots.map(slot=>wornPiece(gear,slot));
+ const key=(parts.every(v=>v===parts[0])?parts[0]:parts.join(','))+':'+amulet;
  if(sprites[i]?.key===key)return;
- cards[i].innerHTML=`<span class="portrait" style="--color:${i?'#21cbbd':'#ff699a'}">${hero(i,'card',outfit,amulet)}</span><span class="name">${names[i]}</span>`;
+ cards[i].innerHTML=`<span class="portrait" style="--color:${i?'#21cbbd':'#ff699a'}">${hero(i,'card',gear,amulet)}</span><span class="name">${names[i]}</span>`;
  // Decode one sheet per outfit, not an SVG per frame or pose.
- const {cells,source}=hero(i,'atlas',outfit,amulet);
+ const {cells,source}=hero(i,'atlas',gear,amulet);
  const image=new Image(),look={key,cells,image};
  sprites[i]=look;
  image.onload=()=>{
