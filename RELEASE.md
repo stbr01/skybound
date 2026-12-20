@@ -1,9 +1,18 @@
-# Skybound V1.24.0 · Öffentliche Beta
+# Skybound V1.25.0 · Öffentliche Beta
 
 Begleite Clara und Theresa durch elf Etappen bis zum Prismakern. Finde 33 Sterne,
 öffne versteckte Truhen und stelle dich drei Bossen. Unter **Ziele** kannst du
 die Schwierigkeit wählen und abgeschlossene Etappen im Zeitlauf oder ohne Magie
 wiederholen.
+
+## Neu in V1.25.0
+
+- Clara und Theresa teilen sich täglich 20 Minuten Spielzeit. Die Restzeit
+  siehst du im Hauptmenü und im Spiel. Menüs und Pausen zählen nicht mit.
+- Bei Ablauf endet der laufende Versuch. Dein letzter Spielstand am Sternentor
+  bleibt erhalten. Ab Mitternacht (Ortszeit) ist das Spiel wieder frei.
+- Die Spielzeit gilt für dieses Browserprofil auf dieser Website. Zum Spielen
+  muss der Browser die Spielzeit speichern können.
 
 ## Neu in V1.24.0
 

@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 const scripts=Array.from(read('index.html').matchAll(/<script src="([^"]+)"/g),m=>read(m[1])).join('\n;\n');
-function game({firstVisit=false}={}){
+function game({firstVisit=false,timed=false}={}){
  const elements=new Map(),storage=new Map();
  if(!firstVisit)storage.set('skybound.intro','seen');
  function element(){
@@ -21,6 +21,13 @@ function game({firstVisit=false}={}){
   documentElement:element(),createElement:element,addEventListener(){}},Image:class {},window:{},navigator:{},
   addEventListener(){},requestAnimationFrame(){},matchMedia:()=>({matches:false}),devicePixelRatio:1,performance,
   localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}});
+ if(timed){
+  let ms=0;
+  const noon=new Date(2030,0,1,12).getTime();
+  env.Date=class extends Date{static now(){return noon+ms}};
+  env.performance={now:()=>ms};
+  env.advance=n=>{ms+=n;vm.runInContext('checkPlayTime()',env)}
+ }
  vm.runInContext(scripts+'\nfunction tick(n){for(let i=0;i<n&&mode==="play";i++)update(1/120)};sound=false;start()',env);
  return code=>vm.runInContext(code,env)
 }
@@ -613,9 +620,49 @@ test('A prior campaign skips the new intro, including when switching heroines',(
  localStorage.setItem(saveKey(0),JSON.stringify({time:10,cleared:1,stats:freshHero()}));
  select(1);start();assert.equal(mode,'play');assert.equal(loadProgress(0).cleared,1)
 `));
-test('Denied browser storage cannot prevent a first game, retry or return to the menu',()=>game({firstVisit:true})(`
- localStorage.getItem=localStorage.setItem=()=>{throw Error('Storage unavailable')};
+test('Unavailable campaign storage does not break play when time can be saved',()=>game({firstVisit:true})(`
+ const get=localStorage.getItem,set=localStorage.setItem;
+ localStorage.getItem=k=>{if(k===dailyTime.key)return get(k);throw Error('Storage unavailable')};
+ localStorage.setItem=(k,v)=>{if(k===dailyTime.key)return set(k,v);throw Error('Storage unavailable')};
  $('#actions').children[0].onclick();retry();assert.equal(mode,'play');
  run.time=24;assert.match(finishRun(),/Speichern nicht möglich/);
  show('menu');assert.equal(loadProgress(0),null);start();assert.equal(mode,'play')
+`));
+test('If the timer cannot persist, starting or retrying fails closed',()=>game({firstVisit:true})(`
+ localStorage.setItem=()=>{throw Error('storage disabled')};
+ $('#actions').children[0].onclick();assert.equal(mode,'locked');assert.ok(dailyTime.unavailable);
+ retry();assert.equal(mode,'locked');assert.equal($('#dailyLock').hidden,false)
+`));
+test('Only play consumes the shared allowance; timeouts abort before physics and preserve saves',()=>game({firstVisit:true,timed:true})(`
+ advance(600000);assert.equal(dailyTime.used,0);
+ $('#actions').children[0].onclick();
+ advance(90000);pause();advance(3600000);
+ assert.equal(dailyTime.used,90000);
+ show('menu');select(1);start();advance(100000);retry();advance(10000);
+ assert.equal(dailyTime.used,200000);assert.equal(dailyTime.label,'16:40');
+ run.time=42;finishRun();
+ const saved=localStorage.getItem(saveKey(1));
+ show('menu');select(0);start();keys.add('ArrowRight');pendingShot=true;
+ advance(999999);assert.equal(mode,'play');assert.equal(dailyTime.seconds,1);
+ advance(1);assert.equal(mode,'locked');assert.equal(keys.size,0);assert.equal(pendingShot,false);
+ assert.equal(localStorage.getItem(saveKey(1)),saved);
+ assert.equal(localStorage.getItem(saveKey(0)),null);
+ const spent=JSON.parse(localStorage.getItem(dailyTime.key));assert.equal(spent.used,1200000);
+ pause();retry();continueGame();start();assert.equal(mode,'locked');
+ advance(dailyTime.midnight-Date.now()-1);assert.equal(mode,'locked');
+ advance(1);assert.equal(mode,'menu');assert.equal(dailyTime.label,'20:00');
+ continueGame();assert.equal(mode,'play');assert.equal(run.time,0)
+`));
+test('A stage crossing local midnight only charges post-midnight play to the new day',()=>game({timed:true})(`
+ advance(10000);pause();advance(dailyTime.midnight-Date.now()-10000);
+ pause();advance(16000);assert.equal(mode,'play');assert.equal(dailyTime.used,6000);
+ assert.equal(JSON.parse(localStorage.getItem(dailyTime.key)).used,6000)
+`));
+test('Reloaded or synchronized time cannot be reduced by a stale tab',()=>game({timed:true})(`
+ advance(4000);
+ const save=used=>localStorage.setItem(dailyTime.key,JSON.stringify({day:dailyTime.day,used}));
+ save(1199500);checkPlayTime(true);advance(200);pause();
+ assert.equal(JSON.parse(localStorage.getItem(dailyTime.key)).used,1199700);
+ save(1200000);checkPlayTime(true);assert.equal(mode,'locked');
+ show('menu');assert.equal(mode,'locked')
 `));

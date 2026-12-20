@@ -51,7 +51,8 @@ async function check(engine,url){
   if(process.env.SKYBOUND_SHOTS)await page.screenshot({path:path.join(process.env.SKYBOUND_SHOTS,engine+'-'+id.slice(1)+'-'+width+'.png')})
  }
  try{
-  const page=await browser.newPage({viewport:{width:1280,height:720}});
+  const desktop=await browser.newContext({viewport:{width:1280,height:720}});
+  const page=await desktop.newPage();
   watch(page);await page.goto(url);
   const ev=s=>page.evaluate(s);
   assert.equal(await page.locator('#version').textContent(),version);
@@ -138,7 +139,22 @@ async function check(engine,url){
   await ev('for(const s of stages){enterStage(s);draw()}');
   const fps=await ev('new Promise(resolve=>{let frames=0;const start=performance.now();requestAnimationFrame(function f(t){frames++;if(t-start>=1100)resolve(Math.round(1000*frames/(t-start)));else requestAnimationFrame(f)})})');
   console.log(engine,browser.version(),hasAudio?'audio running':'no audio API, silent fallback','local load',Math.round(load)+'ms','headless arena',fps+' frames/s');
-  await page.close();
+
+  // Same browser profile, same daily budget. Seed just the final second.
+  await ev('show("menu")');
+  const sibling=await desktop.newPage();
+  watch(sibling);await sibling.goto(url);
+  const oldSave=await ev('localStorage.getItem(saveKey(0))');
+  await ev('localStorage.setItem(dailyTime.key,JSON.stringify({day:dailyTime.day,used:1199000}))');
+  await sibling.click('#start');await until(sibling,'mode==="play"');
+  await until(sibling,'mode==="locked"');await fits(sibling,'#dailyLock');
+  await sibling.keyboard.press('Escape');await sibling.keyboard.press('Enter');
+  assert.equal(await sibling.evaluate('mode'),'locked');
+  await until(page,'mode==="locked"');
+  await page.reload();await until(page,'mode==="locked"');
+  assert.equal(await ev('localStorage.getItem(saveKey(0))'),oldSave);
+  assert.ok(await ev('$("#menu").hidden&&$("#pad").hidden&&$("#pause").hidden'));
+  await desktop.close();
 
   const mobile=await browser.newPage({hasTouch:true,viewport:{width:320,height:568}});
   watch(mobile);await mobile.goto(url);

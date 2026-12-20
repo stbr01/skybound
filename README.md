@@ -1,4 +1,4 @@
-# Skybound · V1.24.0
+# Skybound · V1.25.0
 
 German-language browser platformer with Clara and Theresa. Eleven stages, three bosses,
 33 stars, 11 mana chests and timed replays. No runtime framework, external asset
@@ -20,7 +20,7 @@ for generated files. When upgrading from a pre-1.22.1 checkout, move the old
 `dist/` aside if it contains individual JS files. The build rejects unexpected
 files rather than silently publishing them.
 
-The V1.24.0 upload contains exactly `index.html`, `skybound-V1.24.0.js` and
+The V1.25.0 upload contains exactly `index.html`, `skybound-V1.25.0.js` and
 `_headers` at the archive root. Do not upload the parent project's separate
 `dist/`, reference photos or preview recordings. See `RELEASE.md` for player notes.
 
@@ -50,6 +50,19 @@ Two collections are free, six unlock from campaign records and two are sold
 piece by piece. Coins are computed per heroine from first clears (8), unique
 stars (2) and unique chests (4), less purchases. All 50 items are attainable
 without repeat farming. Older outfit saves apply to all five slots.
+
+## Daily play limit
+
+Both heroines and all gameplay modes share **20 minutes per local calendar
+day**. Play counts even when standing still, but menus, help, level-up screens
+and pauses do not. At expiry the current attempt ends, leaving the last gate
+save intact. The game returns to the menu at local midnight.
+
+The counter (`skybound.v1.playtime`) is scoped to one browser profile and
+origin. It is separate from campaign saves and is synchronized across tabs.
+If the timer cannot be stored, gameplay is blocked. This is a local reminder
+and limit, not tamper-proof parental control. It does not span browser
+profiles or devices, and depends on site data and the local calendar.
 
 ## Storage
 

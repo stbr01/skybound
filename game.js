@@ -34,11 +34,19 @@ select(latestHero());
 $('#full').hidden=!document.fullscreenEnabled;
 $('#full').onclick=()=> (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{});
 $('#switch').onclick=switchAbility;
-const screens={menu:'#menu',map:'#atlas',gear:'#wardrobe',journal:'#journal'};
+const screens={menu:'#menu',map:'#atlas',gear:'#wardrobe',journal:'#journal',locked:'#dailyLock'};
 function show(state){
+ if(state!=='locked'&&!dailyTime.sync(state==='play',true))state='locked';
  mode=state;syncScore();
  if(state==='menu')refreshSave();
- keys.clear();resetTouches();syncAbility();
+ keys.clear();resetTouches();
+ if(state==='locked'){
+  $('#actions').replaceChildren();$('#switch').hidden=true;
+  $('#lockTitle').textContent=dailyTime.unavailable?'Speicher gesperrt':'Zeit für eine Pause';
+  $('#lockText').textContent=dailyTime.unavailable?
+   'Die Spielzeit kann nicht gespeichert werden. Erlaube Websitedaten und lade das Spiel neu.':
+   'Du hast heute 20 Minuten gespielt. Ab Mitternacht kannst du wieder spielen. Dein letzter gespeicherter Spielstand bleibt erhalten.'
+ }else if(p&&run)syncAbility();
  for(const [name,id] of Object.entries(screens))$(id).hidden=state!==name;
  $('#pad').hidden=$('#pause').hidden=state!=='play';
  $('#shade').hidden=state==='play'||!!screens[state];
@@ -53,6 +61,7 @@ $('#start').onclick=continueGame;
 $('#new').onclick=newGame;
 function dialog(state,title,msg,actions){
  show(state);
+ if(mode==='locked')return;
  const classes=$('#panel').classList;
  classes.toggle('results',state==='cleared'||state==='won');
  classes.toggle('upgrade',state==='upgrade');classes.toggle('paused',state==='paused');
@@ -95,6 +104,7 @@ function showPause(){
 }
 $('#pause').onclick=pause;addEventListener('blur',()=>{keys.clear();if(mode==='play')pause()});
 addEventListener('keydown',e=>{
+ if(mode==='locked')return;
  const k=e.code;
  if(k==='KeyM'&&audioProvider()&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&sound){$('#music').click();return}
  if(k==='Escape'&&!e.repeat)pause();
@@ -216,7 +226,9 @@ function hud(){
  c.scale(size,size);
  box(22,20,293,104,'#143352ee',20);
  heroBadge();
- for(let i=0;i<p.maxHp;i++)text('♥',133+i*Math.min(25,160/p.maxHp),53,Math.min(25,175/p.maxHp),i<p.hp?'#ff6484':'#567087');
+ for(let i=0;i<p.maxHp;i++)text('♥',133+i*Math.min(25,94/p.maxHp),53,Math.min(25,112/p.maxHp),i<p.hp?'#ff6484':'#567087');
+ box(228,32,72,26,'#071e3c',13);
+ text(dailyTime.label,264,51,17,dailyTime.seconds<=60?'#ff948a':'#ffe475','center',0);
  for(const [y,value,max,color,name] of [[66,p.mp,p.maxMp,'#43dafb','MP'],[92,p.xp,p.need,'#b4ed50','EP']]){
  text(name,122,y+13,14,'white','left');box(153,y,145,14,'#071e3c',7);box(153,y,145*value/max,14,color,7);text(`${Math.floor(value)} / ${max}`,225,y+12,12,'white','center',3)
  }
@@ -274,8 +286,9 @@ function draw(){
 let prev=performance.now(),needsDraw=true;
 addEventListener('resize',()=>{needsDraw=true;if(p&&stage&&!screens[mode])trackCamera(1)});
 function frame(now){let dt=Math.min(.06,(now-prev)/1000);prev=now;
+ checkPlayTime();
  if(screens[mode]){clock+=dt;sky(0,clock,true);if(mode==='menu')atmosphere(true)}else if(mode==='play'){
  clock+=dt;while(dt>0&&mode==='play'){const step=Math.min(dt,1/120);update(step);dt-=step}pumpScore();draw()
  }else if(needsDraw)draw();needsDraw=false;requestAnimationFrame(frame)
 }
-requestAnimationFrame(frame);
+document.addEventListener('DOMContentLoaded',()=>{initPlayTime();requestAnimationFrame(frame)});

@@ -219,6 +219,13 @@ noscript{position:fixed;inset:0;display:grid;place-items:center;z-index:5;backgr
  .card:hover .wisp,.card:focus-visible .wisp{filter:drop-shadow(0 0 4px #fff)}
 }
 @media(prefers-reduced-motion:reduce){.card,.island{transition:none}}
+#timeLeft{position:absolute;top:46px;left:12px;padding:5px 10px;border-radius:20px;background:#163453de;color:#ffe475;font-size:14px;font-variant-numeric:tabular-nums;pointer-events:none}
+#menu[hidden]~#timeLeft,#dailyLock:not([hidden])~nav{display:none}
+#dailyLock{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,540px);padding:clamp(16px,5vh,36px);text-align:center;background:linear-gradient(145deg,#244977,#102647);border:4px solid #fff4cb;border-radius:30px;color:white;box-shadow:0 6px 0 #152c50}
+#dailyLock svg{height:min(14vh,96px)}
+#lockTitle{color:#ffdc5e;font-size:clamp(23px,6vw,42px);letter-spacing:-1px}
+#lockText{margin:12px 0 0;font-size:clamp(16px,3vw,20px);line-height:1.45;font-weight:600}
+@media(max-height:500px){#timeLeft{top:43px;left:7px;font-size:11px}}
 </style></head><body>
 <noscript>Bitte aktiviere JavaScript, um Skybound zu spielen.</noscript>
 <canvas id="scene"></canvas><button id="switch" hidden></button>
@@ -228,7 +235,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center;z-index:5;backgr
 <div class="ribbon">WÄHLE DEINE HELDIN</div><div id="cards"></div>
 <div id="launch"><button class="gold" id="start"><i class="play"></i><span id="startLabel">Abenteuer starten</span></button><button id="map">Weltkarte</button><button id="equipment">Ausrüstung</button><button id="goals" title="Ziele, Erfolge und Schwierigkeit">Ziele<small id="menuDifficulty"></small></button><button id="new" hidden>Neues Spiel</button></div>
 <div class="guide"><span><kbd>←</kbd><kbd>→</kbd> Laufen</span><span><kbd>↑</kbd> Halten: höher springen</span><span><kbd>Strg rechts</kbd> <b class="spell"></b></span></div><div class="mobileHint">Magie ab Stufe 2</div></main>
-<small id="version">V1.24.0</small>
+<small id="version">V1.25.0</small>
 <div id="pad" hidden><div>
 <button data-code="ArrowLeft" aria-label="Nach links"><svg viewBox="0 0 32 32"><path d="M2 16L17 2v9h13v10H17v9Z"/></svg></button>
 <button data-code="ArrowRight" aria-label="Nach rechts"><svg viewBox="0 0 32 32"><path d="M30 16L15 2v9H2v10h13v9Z"/></svg></button></div><div>
@@ -290,6 +297,14 @@ noscript{position:fixed;inset:0;display:grid;place-items:center;z-index:5;backgr
  </div>
  <div id="awards" hidden></div>
 </section>
+<small id="timeLeft" title="Verbleibende Spielzeit heute"></small>
+<section id="dailyLock" aria-labelledby="lockTitle" role="alert" hidden>
+ <svg viewBox="0 0 128 96" width="128" aria-hidden="true">
+  <path d="M75 5A42 42 0 1 0 111 68A46 46 0 0 1 75 5" fill="#ffdb58" stroke="#fff1a4" stroke-width="4"/>
+  <path fill="#fff5c3" d="M93 9L98 25L113 29L98 34L93 49L88 34L73 29L88 25ZM16 8L19 17L28 20L19 23L16 32L13 23L4 20L13 17Z"/>
+ </svg>
+ <h1 id="lockTitle"></h1><p id="lockText"></p>
+</section>
 <div id="shade" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogText"><h1 id="dialogTitle"></h1><p id="dialogText"></p><div id="actions"></div></section></div>
 <nav><button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M7 5h2v14H7zM15 5h2v14h-2z"/></svg></button><button id="music" aria-label="Musik ein- oder ausschalten" aria-keyshortcuts="M"><svg viewBox="0 0 24 24"><path d="M9 17V6L20 3V15M9 10L20 7" fill="none"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/><path class="slash" d="M2 2L22 22"/></svg></button><button id="sound" aria-label="Gesamten Ton ein- oder ausschalten"><svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2Z"/><path id="waves" fill="none" d="M16 8q4 4 0 8M19 4q7 8 0 16"/></svg></button><button id="full" aria-label="Vollbild umschalten"><svg viewBox="0 0 24 24"><path fill="none" d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button></nav>
-<script src="gear.js"></script><script src="heroes.js"></script><script src="caverns.js"></script><script src="world.js"></script><script src="enemies.js"></script><script src="animation.js"></script><script src="routes.js"></script><script src="stages.js"></script><script src="prism.js"></script><script src="owl.js"></script><script src="boss.js"></script><script src="elements.js"></script><script src="ghost.js"></script><script src="goals.js"></script><script src="save.js"></script><script src="treasures.js"></script><script src="abilities.js"></script><script src="terrain.js"></script><script src="movement.js"></script><script src="music.js"></script><script src="atmosphere.js"></script><script src="game.js"></script><script src="touch.js"></script><script src="map.js"></script><script src="wardrobe.js"></script><script src="journal.js"></script></body></html>
+<script src="gear.js"></script><script src="heroes.js"></script><script src="caverns.js"></script><script src="world.js"></script><script src="enemies.js"></script><script src="animation.js"></script><script src="routes.js"></script><script src="stages.js"></script><script src="prism.js"></script><script src="owl.js"></script><script src="boss.js"></script><script src="elements.js"></script><script src="ghost.js"></script><script src="goals.js"></script><script src="save.js"></script><script src="treasures.js"></script><script src="abilities.js"></script><script src="terrain.js"></script><script src="movement.js"></script><script src="music.js"></script><script src="atmosphere.js"></script><script src="playtime.js"></script><script src="game.js"></script><script src="touch.js"></script><script src="map.js"></script><script src="wardrobe.js"></script><script src="journal.js"></script></body></html>
